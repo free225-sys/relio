@@ -97,6 +97,29 @@ Success returns the row at `target_revision`.
 
 Stale financial updates are not last-write-wins.
 
+### Lost acknowledgement after UPDATE / soft delete
+
+The server may commit revision `N + 1` while the response is lost. A retry with
+base revision `N` may then affect zero rows or return `23514` with the stable
+`RELIO revision conflict` prefix. This is not a transient `40001` retry signal.
+
+Before classifying that retry as a conflict:
+1. Fetch the entity by ID under the authenticated owner's RLS context, including tombstones.
+2. Verify the returned ID and owner match the queued mutation.
+3. If the server revision equals `target_revision` **and** its canonical payload
+   equals the intended post-mutation state, acknowledge the queued mutation.
+4. Otherwise mark it `blocked_conflict`; retain the payload and stop later
+   mutations for that entity. A failed fetch remains unacknowledged and follows
+   the network retry policy.
+
+Canonical equivalence compares persisted, client-controlled domain fields and
+`deleted_at` (including nulls, normalized UTC timestamps, UUIDs, and exact integer
+money). Ignore server-generated `updated_at` and transport/queue metadata. Do not
+compare raw JSON key order, use floating-point money comparisons, acknowledge on
+revision alone, or increment the revision just to get a retry accepted. Capture
+the intended canonical state in the queue so later local edits cannot change
+the comparison. Full synchronization implementation remains Lot 5.
+
 ## 9. Transfer atomicity
 A transfer is one `transactions` row, one local mutation, and one sync operation. Never split it into independent debit/credit server rows.
 

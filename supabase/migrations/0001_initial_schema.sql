@@ -242,6 +242,10 @@ create index if not exists contributions_goal_idx
   on public.goal_contributions(goal_id, contributed_at desc)
   where deleted_at is null;
 
+create unique index if not exists goal_contributions_live_tx_uq
+  on public.goal_contributions(linked_transaction_id)
+  where deleted_at is null and linked_transaction_id is not null;
+
 create table if not exists public.notifications (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -272,11 +276,20 @@ language plpgsql
 set search_path = ''
 as $$
 begin
-  if new.revision <> old.revision + 1 then
+  if tg_op = 'INSERT' then
+    if new.revision is distinct from 1::bigint then
+      raise exception using
+        errcode = '23514',
+        message = 'RELIO initial revision must be 1';
+    end if;
+    return new;
+  end if;
+
+  if new.revision is distinct from old.revision + 1 then
     raise exception using
-      errcode = '40001',
+      errcode = '23514',
       message = format(
-        'RELIO revision conflict on %.%: expected next revision %, received %',
+        'RELIO revision conflict on %s.%s: expected next revision %s, received %s',
         tg_table_schema,
         tg_table_name,
         old.revision + 1,
@@ -294,6 +307,20 @@ language plpgsql
 set search_path = ''
 as $$
 begin
+  if old.deleted_at is null and new.deleted_at is not null
+     and exists (
+       select 1
+       from public.transactions t
+       where t.user_id = old.user_id
+         and t.deleted_at is null
+         and (t.source_account_id = old.id or t.destination_account_id = old.id)
+     )
+  then
+    raise exception using
+      errcode = '23514',
+      message = 'RELIO account with live transactions cannot be deleted; archive it instead';
+  end if;
+
   if (
        new.opening_balance_minor is distinct from old.opening_balance_minor
        or new.currency_code is distinct from old.currency_code
@@ -357,6 +384,7 @@ begin
     from public.categories c
     where c.id = p_category_id
       and c.deleted_at is null
+      and c.is_archived = false
       and c.category_kind = p_expected_kind
       and (
         c.is_system = true
@@ -382,6 +410,8 @@ declare
 begin
   v_links_changed :=
     tg_op = 'INSERT'
+    -- Restoring a tombstone must not revive a link to a deleted account.
+    or (old.deleted_at is not null and new.deleted_at is null)
     or new.user_id is distinct from old.user_id
     or new.kind is distinct from old.kind
     or new.currency_code is distinct from old.currency_code
@@ -394,11 +424,19 @@ begin
   end if;
 
   if new.kind in ('expense','income') then
-    perform public.relio_assert_category(
-      new.category_id,
-      new.user_id,
-      new.kind::text::public.relio_category_kind
-    );
+    -- Keep this check in the invoker trigger: the helper is not a mobile RPC.
+    if not exists (
+      select 1 from public.categories c
+      where c.id = new.category_id
+        and c.deleted_at is null
+        and c.is_archived = false
+        and c.category_kind = new.kind::text::public.relio_category_kind
+        and (c.is_system = true or (c.is_system = false and c.user_id = new.user_id))
+    ) then
+      raise exception using
+        errcode = '23514',
+        message = 'RELIO category is unavailable, belongs to another user, or has the wrong kind';
+    end if;
   end if;
 
   if new.source_account_id is not null then
@@ -407,7 +445,9 @@ begin
       from public.accounts a
      where a.id = new.source_account_id
        and a.user_id = new.user_id
-       and a.deleted_at is null;
+       and a.deleted_at is null
+       and a.is_archived = false
+     for share;
 
     if not found then
       raise exception using
@@ -428,7 +468,9 @@ begin
       from public.accounts a
      where a.id = new.destination_account_id
        and a.user_id = new.user_id
-       and a.deleted_at is null;
+       and a.deleted_at is null
+       and a.is_archived = false
+     for share;
 
     if not found then
       raise exception using
@@ -468,11 +510,19 @@ begin
      )
      and new.category_id is not null
   then
-    perform public.relio_assert_category(
-      new.category_id,
-      new.user_id,
-      'expense'::public.relio_category_kind
-    );
+    -- Keep this check in the invoker trigger: the helper is not a mobile RPC.
+    if not exists (
+      select 1 from public.categories c
+      where c.id = new.category_id
+        and c.deleted_at is null
+        and c.is_archived = false
+        and c.category_kind = 'expense'::public.relio_category_kind
+        and (c.is_system = true or (c.is_system = false and c.user_id = new.user_id))
+    ) then
+      raise exception using
+        errcode = '23514',
+        message = 'RELIO category is unavailable, belongs to another user, or has the wrong kind';
+    end if;
   end if;
 
   return new;
@@ -500,18 +550,28 @@ begin
     return new;
   end if;
 
-  perform public.relio_assert_category(
-    new.category_id,
-    new.user_id,
-    new.kind::text::public.relio_category_kind
-  );
+  -- Keep this check in the invoker trigger: the helper is not a mobile RPC.
+  if not exists (
+    select 1 from public.categories c
+    where c.id = new.category_id
+      and c.deleted_at is null
+      and c.is_archived = false
+      and c.category_kind = new.kind::text::public.relio_category_kind
+      and (c.is_system = true or (c.is_system = false and c.user_id = new.user_id))
+  ) then
+    raise exception using
+      errcode = '23514',
+      message = 'RELIO category is unavailable, belongs to another user, or has the wrong kind';
+  end if;
 
   select a.currency_code
     into v_account_currency
     from public.accounts a
    where a.id = new.account_id
      and a.user_id = new.user_id
-     and a.deleted_at is null;
+     and a.deleted_at is null
+     and a.is_archived = false
+   for share;
 
   if not found then
     raise exception using
@@ -554,7 +614,9 @@ begin
       from public.accounts a
      where a.id = new.linked_account_id
        and a.user_id = new.user_id
-       and a.deleted_at is null;
+       and a.deleted_at is null
+       and a.is_archived = false
+     for share;
 
     if not found then
       raise exception using
@@ -709,7 +771,7 @@ begin
       t
     );
     execute format(
-      'create trigger %I before update on public.%I for each row execute function public.relio_enforce_revision_step()',
+      'create trigger %I before insert or update on public.%I for each row execute function public.relio_enforce_revision_step()',
       'enforce_revision_' || t,
       t
     );
@@ -772,6 +834,43 @@ drop trigger if exists validate_goal_contribution_links on public.goal_contribut
 create trigger validate_goal_contribution_links
   before insert or update on public.goal_contributions
   for each row execute function public.relio_validate_goal_contribution();
+
+-- Invoker trigger: enforce the read receipt contract even if UPDATE grants expand.
+create or replace function public.relio_guard_notification_update()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if current_user = 'authenticated'
+     and (to_jsonb(new) - 'read_at') is distinct from (to_jsonb(old) - 'read_at')
+  then
+    raise exception using
+      errcode = '23514',
+      message = 'RELIO notifications only allow read_at changes';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger guard_notification_update
+  before update on public.notifications
+  for each row execute function public.relio_guard_notification_update();
+
+-- No RELIO helper or trigger function is a client RPC. Trigger execution does
+-- not require client EXECUTE; invoker validators keep all lookups under RLS.
+revoke execute on function public.relio_set_updated_at() from public, anon, authenticated;
+revoke execute on function public.relio_enforce_revision_step() from public, anon, authenticated;
+revoke execute on function public.relio_guard_account_history() from public, anon, authenticated;
+revoke execute on function public.relio_enforce_domain_identity() from public, anon, authenticated;
+revoke execute on function public.relio_assert_category(uuid, uuid, public.relio_category_kind) from public, anon, authenticated;
+revoke execute on function public.relio_validate_transaction() from public, anon, authenticated;
+revoke execute on function public.relio_validate_budget() from public, anon, authenticated;
+revoke execute on function public.relio_validate_recurring_template() from public, anon, authenticated;
+revoke execute on function public.relio_validate_savings_goal() from public, anon, authenticated;
+revoke execute on function public.relio_validate_goal_contribution() from public, anon, authenticated;
+revoke execute on function public.relio_handle_new_user() from public, anon, authenticated;
+revoke execute on function public.relio_guard_notification_update() from public, anon, authenticated;
 
 alter table public.profiles enable row level security;
 alter table public.accounts enable row level security;
@@ -950,9 +1049,9 @@ select
   a.account_type,
   a.currency_code,
   a.is_archived,
-  a.opening_balance_minor
+  (a.opening_balance_minor
   + coalesce((
-      select sum(t.amount_minor)
+      select sum(t.amount_minor)::bigint
       from public.transactions t
       where t.user_id = a.user_id
         and t.destination_account_id = a.id
@@ -960,13 +1059,13 @@ select
         and t.kind in ('income','transfer')
     ), 0)
   - coalesce((
-      select sum(t.amount_minor)
+      select sum(t.amount_minor)::bigint
       from public.transactions t
       where t.user_id = a.user_id
         and t.source_account_id = a.id
         and t.deleted_at is null
         and t.kind in ('expense','transfer')
-    ), 0) as balance_minor
+    ), 0))::bigint as balance_minor
 from public.accounts a
 where a.deleted_at is null;
 

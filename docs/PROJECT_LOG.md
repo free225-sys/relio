@@ -87,3 +87,65 @@ The committed `0001_initial_schema.sql` Git blob SHA matches the prepared Lot 0.
 
 ### Next gate
 Open the Lot 0.1 pull request and obtain Grok's `RELIO-RV-001` verdict before applying the migration to Supabase DEV.
+
+## 2026-09-11 — Issue #2 / RELIO-RV-001 approved corrections
+
+### Scope completed
+- Implemented the Dev Lead-approved H1–H3 and M1–M9 on `fix/lot0-preapply-integrity` for Draft PR #1.
+- H1: explicit bigint balance aggregates/result; H2: non-transient `23514` revision conflicts with the stable prefix and corrected SQL `format()` placeholders; H3: account tombstones reject live source/destination references.
+- M1: revoked EXECUTE on all 12 RELIO helpers/triggers from PUBLIC, anon, authenticated. Inlined category checks in invoker validators so valid mobile writes still work without new SECURITY DEFINER privileges.
+- M2/M3: live contribution/transfer uniqueness and revision-1 creation guards on all seven syncable domain tables.
+- M4/M5: archived account/category rejection for new and relocated links, preserving unchanged historical edits/tombstones.
+- Account lookups lock referenced rows against concurrent tombstoning; transaction restoration revalidates links so a deleted account cannot acquire a live reference via restore.
+- M6/M7: documented canonical lost-ACK UPDATE acknowledgement and any-history opening balance/currency freeze.
+- M8/M9: notification read_at-only trigger plus executable SQL integrity/RLS harness, covering the full current plan and strengthened accepted cases.
+- Preserved integer money, the single-row transfer, derived balances, RLS ownership, client UUIDs, and tombstones. No architecture/product expansion; no deferred M10/LOW implementation.
+
+### Files changed
+- `supabase/migrations/0001_initial_schema.sql`
+- `supabase/tests/integrity_rls.sql`
+- `supabase/tests/validate_static.py`
+- `supabase/tests/requirements-static.txt`
+- `supabase/tests/README.md`
+- `docs/SYNC_QUEUE_CONTRACT.md`
+- `docs/RLS_TEST_PLAN.md`
+- `docs/PROJECT_LOG.md`
+- `docs/reviews/GROK_REVIEW_REQUEST_RELIO-RV-001B.md`
+
+### Migration status
+`0001` modified directly under the explicit pre-apply authorization. No `0002`
+created; no migration executed against Supabase or a substitute database.
+No Expo initialization or Lot 1 work. PR #1 remains Draft and must not be merged.
+
+### Tests executed without Supabase DEV
+- PASS: `python supabase/tests/validate_static.py --parser-path .local-validation` with pinned pglast 7.10. Parsed 153 migration SQL statements / 18 PL/pgSQL functions and blocks; 1 seed statement; 159 harness SQL statements / 7 PL/pgSQL functions and blocks; 78 embedded test commands.
+- PASS: executable assertion coverage for all 47 documented test IDs, including BAL-005, REV-005, ACC-004, ACC-002, SAV-001, REV-006, RPC-001, NOTIF-004, and APPLY-001.
+- PASS: static audit of all 12 RELIO function revocations, no invoker calls to the revoked category helper, no new SECURITY DEFINER function, no transient business-conflict code, valid format templates, one PRE-APPLY migration, rollback-only harness.
+- PASS: `git diff --check`.
+- No application lint/typecheck/unit-test command exists yet: the repository has no Expo/package/CI setup. None was introduced for this patch.
+- Static results are syntax/structure evidence only, not database test passes. The temporary parser installation is not part of the committed project.
+
+### Tests pending Supabase DEV
+- **ALL 47 RLS/integrity plan cases**, including the nine Issue #2 IDs, must run against the real DEV schema after apply authorization. SQL assertions use real A/B Auth fixtures and authenticated/anon roles; they were not executed or simulated here.
+- APPLY-001: actual first apply under the approved migration role, creation of the enabled Auth signup trigger, and retained apply logs.
+- Real Auth API signup/profile behavior and Data API permissions/JWT integration.
+- Concurrent ACC-004 in both transaction-first and account-tombstone-first order, covering both account ends and restoration; procedure in the test README.
+
+### Known risks / review limits
+- PostgreSQL parsing cannot validate runtime relation resolution, grants, RLS behavior, Auth trigger installation, or concurrent locking. The SQL harness itself still needs its first real DEV execution.
+- Shared account locks can introduce contention/deadlocks under concurrent account edits/transfers; DEV must validate the documented interleavings. Actual database serialization/deadlock failures remain distinct from `23514` business conflicts.
+- Bigint overflow fails closed; JS exact-integer transport handling remains an implementation concern for the future client, not a scope expansion here.
+- Inlined category predicates must remain aligned across transaction/budget/recurring validators; the archived-link and ownership tests cover those paths in DEV.
+- The design prototype artifact (M10), Expo, SQLite, and other Lot 0 exit items remain outside this issue.
+
+### Acceptance and next gate
+All approved pre-apply implementation, documentation, harness, and available
+static-validation requirements are completed. Database execution/first-apply
+acceptance is **PENDING**, not claimed satisfied. Next: Grok **RELIO-RV-001B** on
+the new PR head, then Dev Lead verdict. Only `GO — safe to apply 0001 on Supabase
+DEV` unlocks first application. Do not merge PR #1 or start Lot 1.
+
+### Commit provenance
+The implementation commit SHA will be recorded in the following log-only
+commit. A commit cannot embed its own hash in its tracked contents; the final
+PR head is reported separately after push and verified against GitHub.
