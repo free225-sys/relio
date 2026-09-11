@@ -1,0 +1,17 @@
+{
+  "project_ref": "wppxliwjbrnrougrdmos",
+  "operator_role": "postgres",
+  "method": "Supabase apply_migration connector",
+  "migration_name": "0001_initial_schema",
+  "reviewed_head": "d4657be86c791dba5e7a2c4923b81a9449119625",
+  "git_blob": "917bcc7531d212542c3dde98ec7b2e3fc89e02f9",
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"success\":true}"
+      }
+    ],
+    "isError": false
+  }
+}

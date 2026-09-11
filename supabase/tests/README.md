@@ -1,7 +1,10 @@
 # RELIO SQL integrity/RLS harness
 
-Status: **PENDING Supabase DEV execution.** Issue #2 is a pre-apply patch.
-Do not apply `0001`, initialize Expo, or start Lot 1 to run these checks now.
+Status: **PENDING full psql runtime gate.** Issue #3 authorized first DEV apply;
+the exact reviewed `0001` has now been applied to disposable project
+`wppxliwjbrnrougrdmos` and is immutable. Do not reapply it or edit it.
+Current evidence and remaining access prerequisites are recorded in
+`docs/evidence/issue-3/README.md`. No Expo or Lot 1 work is authorized.
 
 ## Static validation (no database)
 
@@ -21,14 +24,14 @@ case coverage and the helper privilege surface. It never connects to PostgreSQL
 or applies a migration. Parsing cannot verify catalog resolution, runtime grants,
 RLS, triggers, locking, or Supabase Auth integration.
 
-## Future DEV execution — only after apply approval
+## DEV execution — approved first apply already completed for Issue #3
 
-1. Obtain the Dev Lead verdict following Grok **RELIO-RV-001B**:
+1. The Dev Lead verdict following Grok **RELIO-RV-001B** was obtained:
    `GO — safe to apply 0001 on Supabase DEV`.
 2. Use a disposable Supabase DEV project. The approved migration role must be
    able to create objects in `public` and the signup trigger on `auth.users`.
-   Apply `0001` separately through the approved process and retain the real
-   success/failure output for **APPLY-001**. This harness does not apply it.
+   The approved first apply and **APPLY-001** output are now retained under
+   `docs/evidence/issue-3/`. This harness does not apply the migration.
 3. Connect with `psql` as the privileged DEV operator able to insert Auth test
    rows and `SET ROLE authenticated` / `SET ROLE anon`. Use a secure libpq
    service/password file; never commit credentials or put a service-role secret

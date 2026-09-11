@@ -1,0 +1,7 @@
+{
+  "case": "ACC-004 transaction-first source",
+  "status": "INCOMPLETE",
+  "observed_error": "The automatic permission approval review did not finish before its deadline. Do not assume the action is unsafe based on the timeout alone. You may retry once, or ask the user for guidance or explicit approval.",
+  "stage": "Monitoring pg_stat_activity while the holder query was outstanding",
+  "consequence": "The orchestration stopped before a contender result was captured. Holder commit status is uncertain and must be reconciled before retry. No concurrency PASS claimed."
+}

@@ -4,7 +4,10 @@
 Use at least User A, User B, and anonymous context.
 
 Executable suite: `supabase/tests/integrity_rls.sql`; setup and execution gates:
-`supabase/tests/README.md`. **All SQL runtime cases remain PENDING Supabase DEV.**
+`supabase/tests/README.md`. **The full psql runtime suite remains PENDING.**
+Issue #3 completed APPLY-001 on disposable DEV and retained a successful
+SQL-only connector diagnostic; neither replaces the required psql final PASS
+and exit code. See `docs/evidence/issue-3/README.md` for actual partial results.
 Static parsing is not evidence of RLS, Auth, grants, or transaction behavior.
 
 ## Isolation
@@ -65,7 +68,7 @@ Static parsing is not evidence of RLS, Auth, grants, or transaction behavior.
 - **ARCH-001:** archived accounts reject new and relocated transaction source/destination, recurring account, and savings goal links.
 - **ARCH-002:** archived categories reject new and relocated transaction, budget, and recurring links.
 - **ARCH-003:** unchanged historical links still permit ordinary edits and tombstones after account/category archival.
-- **APPLY-001:** after the final Dev Lead apply approval, the approved migration role successfully applies `0001`, including creation of the enabled `on_auth_user_created` trigger on `auth.users`. Retain the real apply log and verify the trigger catalog entry plus AUTH-001/002. **PENDING; no migration applied for Issue #2.**
+- **APPLY-001:** after the final Dev Lead apply approval, the approved migration role successfully applies `0001`, including creation of the enabled `on_auth_user_created` trigger on `auth.users`. Retain the real apply log and verify the trigger catalog entry plus AUTH-001/002. **Issue #3: apply/trigger verification PASS on `wppxliwjbrnrougrdmos`; full psql/Auth HTTP evidence remains pending.** No migration was applied during Issue #2.
 
 ## GO criterion
 Any cross-user ownership leakage is an immediate NO-GO.

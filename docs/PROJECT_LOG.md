@@ -157,3 +157,48 @@ DEV` unlocks first application. Do not merge PR #1 or start Lot 1.
 - Final supplementary checks: Python validator source compilation, UTF-8
   documentation checks, and `git diff --cached --check` passed. Temporary parser
   files were removed before committing; only the nine listed files are included.
+
+## 2026-09-12 — Issue #3 first DEV apply; runtime gate incomplete
+
+### Authorization and target
+- Read the protocol, foundation, RLS plan, test README, Issue #3, and latest Dev Lead PR #1 comment in the required order.
+- Dev Lead GO on PR #1 authorizes first apply of reviewed head `d4657be86c791dba5e7a2c4923b81a9449119625`, migration blob `917bcc7531d212542c3dde98ec7b2e3fc89e02f9`.
+- User selected Behira / Paris. Supabase quoted 0 per month and its cost-confirmation flow completed.
+- Created disposable `relio-dev-lot02`, ref `wppxliwjbrnrougrdmos`, region `eu-west-3`. The unrelated `fm_track` project was not used.
+- Preflight: PostgreSQL 17.6, role/session user `postgres`, empty migration ledger, no RELIO tables, zero Auth users.
+
+### Completed real execution
+- **APPLY-001 PASS:** exact reviewed SQL applied through Supabase `apply_migration`; returned `success: true`. Ledger version `20260911183309`, name `0001_initial_schema`.
+- Recomputed the Git blob hash from the ledger's stored SQL (one statement, 35,763 bytes): exact match `917bcc7531d212542c3dde98ec7b2e3fc89e02f9`.
+- Enabled `auth.users.on_auth_user_created` verified; function owner `postgres`.
+- Applied reviewed seed blob `fc92a6f9c14325cd9a18fc2b60ae6c99abe07727`; verified 11 expense and 6 income system categories.
+- SQL-only connector diagnostic of the original integrity harness completed without error; Auth fixtures rolled back. This is **not** the required psql final PASS/exit-code gate.
+- Real anonymous Data API requests: eight user-owned tables denied with HTTP 401 and SQLSTATE 42501; HTTP runner exit 0.
+- Official psql 17.11 client extracted to local temporary storage; no local database installed or simulated.
+
+### Observed failures / incomplete attempts
+- First real Auth HTTP signup returned HTTP 400 `email_address_invalid` for the reserved non-deliverable test address; process exit 1 retained. No Auth session or profile PASS claimed.
+- First ACC-004 connector probe: automatic permission review timed out during monitoring. Reconciliation proved the holder transfer committed, account stayed live, and no probe session remained. No overlap/result PASS claimed.
+- Second ACC-004 probe: expected 23514 returned, but server timestamps showed contender execution started after holder completion. Recorded `overlap: false`, `passed: false`; stopped further connector concurrency attempts.
+- Original failures retained before any retry. No observed Auth fixture-column error; `integrity_rls.sql` was not modified.
+
+### Pending / required operator input
+- Direct libpq service/passfile access is required for psql and independent sessions. Asked for the path to configured service `relio_dev`; no database credential was available in the workspace or connector. Dashboard browser was signed out.
+- Asked for two controlled email addresses/aliases and real confirmation flow for Auth-issued JWTs.
+- Required psql full harness final PASS + process exit 0 remains pending.
+- Auth HTTP signup/profile, authenticated JWT A/B isolation and Data API hard DELETE rejection remain pending.
+- All six ACC-004 direct-session concurrency cases and opposite transfers / 40P01 observation remain pending. Prepared a runner that observes actual blocking PIDs; it is unexecuted.
+
+### Files changed / validation
+- `docs/evidence/issue-3/`: sanitized raw apply/seed/diagnostic/HTTP/concurrency outputs and resumable evidence index.
+- `supabase/tests/runtime_http.py`: real HTTP probe runner; passwords/tokens stored only in a local temporary state file outside Git.
+- `supabase/tests/runtime_concurrency.py` and `requirements-runtime.txt`: direct-session probes with pinned driver dependency, no schema changes.
+- `supabase/tests/README.md`, `docs/RLS_TEST_PLAN.md`, and this log: updated apply/runtime status.
+- Evidence JSON parsing and Python source compilation pass. Runtime evidence remains explicitly separated from static checks and unexecuted test source.
+
+### Immutability, risks, and next action
+- `0001` is now applied and immutable. Its file/blob was not changed. No `0002`, Expo, Lot 1, M-R1, M-R2, or M-R3 schema rewrite.
+- PR #1 remains Draft and unmerged; there is **no runtime GO**.
+- Connector scheduling did not establish concurrent execution; only direct-session evidence can close these concurrency gates.
+- Disposable connector fixtures remain under test Auth UUID `e3000000-0000-4000-8000-000000000001`; log retained before any later cleanup. No production data or secrets were used.
+- Resume from configured direct credentials and controlled signup emails, complete the pending gates, then return all evidence to Dev Lead for runtime GO/NO-GO. Never reapply `0001` to this project.
