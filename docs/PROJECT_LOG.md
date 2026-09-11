@@ -146,6 +146,14 @@ the new PR head, then Dev Lead verdict. Only `GO — safe to apply 0001 on Supab
 DEV` unlocks first application. Do not merge PR #1 or start Lot 1.
 
 ### Commit provenance
-The implementation commit SHA will be recorded in the following log-only
-commit. A commit cannot embed its own hash in its tracked contents; the final
-PR head is reported separately after push and verified against GitHub.
+- Final implementation commit SHA: `dfd668a98958185361ed7ac9b3aa85cb3c15b04c`.
+- Reviewed migration blob SHA: `917bcc7531d212542c3dde98ec7b2e3fc89e02f9`.
+- This subsequent log-only commit records the immutable implementation SHA;
+  no code, SQL, tests, or approved decisions changed after that implementation
+  commit. A commit cannot embed its own hash in its tracked contents.
+- Final PR head SHA: resolve the log-only commit with
+  `git log -1 --format=%H -- docs/PROJECT_LOG.md` on this branch. Its literal SHA
+  is reported by Codex after push and verified against GitHub PR #1.
+- Final supplementary checks: Python validator source compilation, UTF-8
+  documentation checks, and `git diff --cached --check` passed. Temporary parser
+  files were removed before committing; only the nine listed files are included.
