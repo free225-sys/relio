@@ -2,10 +2,10 @@
 **Scope:** Narrow Lot 0 approved by Dev Lead on 2026-09-11.
 
 ## Repository
-- [ ] Private RELIO repository created
-- [ ] `main` and `develop` configured
-- [ ] README and AI Agent Protocol committed
-- [ ] GitHub review workflow available to Grok
+- [x] Private RELIO repository created
+- [x] `main` and `develop` configured
+- [x] README and AI Agent Protocol committed
+- [x] GitHub review workflow available to Grok
 
 ## Database foundation
 - [x] Initial schema drafted
@@ -51,7 +51,7 @@
 ## Security
 - [x] Secure Storage Strategy documented
 - [ ] no service-role key in repo/app
-- [ ] `.env.example` placeholders only
+- [x] `.env.example` placeholders only
 - [ ] session storage behavior validated on Android build
 - [ ] Android backup policy configured before preview/release
 
