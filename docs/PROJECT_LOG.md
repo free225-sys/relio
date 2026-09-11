@@ -61,3 +61,29 @@ Do not apply `0001` yet. Grok review RELIO-RV-001 must be resolved first.
 - Added immutable ID/owner/created-at guards for syncable domain rows.
 - Account currency now freezes with opening balance after any financial history.
 - Link validators revalidate only when link semantics change, so tombstone updates on historical rows remain possible after linked categories/accounts are archived or soft-deleted.
+
+## 2026-09-11 — GitHub repository initialized
+
+### Repository
+- Private repository: `free225-sys/relio`
+- Default branch: `main`
+- Integration branch: `develop`
+- Review branch: `fix/lot0-preapply-integrity`
+- Grok has GitHub access for direct review.
+
+### Foundation committed for review
+- README and AI agent governance
+- Lot 0 checklist and project log
+- technical foundation
+- sync queue contract
+- secure storage strategy
+- RLS/integrity test plan
+- `supabase/migrations/0001_initial_schema.sql`
+- `supabase/seed.sql`
+- Grok review request `RELIO-RV-001`
+
+### Verification
+The committed `0001_initial_schema.sql` Git blob SHA matches the prepared Lot 0.1 source snapshot: `49177d34253c695a2006d789565e89a2898a8df4`.
+
+### Next gate
+Open the Lot 0.1 pull request and obtain Grok's `RELIO-RV-001` verdict before applying the migration to Supabase DEV.
