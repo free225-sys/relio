@@ -20,8 +20,15 @@ import { normalizeEmail } from '@/auth/validation';
 import { secureStorage } from '@/lib/secureStorage';
 import { supabase } from '@/lib/supabase';
 
-/** Verrouillage automatique après ce délai en arrière-plan. */
+/** Verrouillage automatique après ce délai en arrière-plan (par défaut ; réglable dans Sécurité). */
 export const LOCK_AFTER_BACKGROUND_MS = 30_000;
+export const LOCK_DELAY_CHOICES: { ms: number; label: string }[] = [
+  { ms: 0, label: 'Immédiat' },
+  { ms: 30_000, label: '30 s' },
+  { ms: 60_000, label: '1 min' },
+  { ms: 300_000, label: '5 min' },
+];
+const KEY_LOCK_DELAY = 'relio.lockDelay';
 
 const KEY_ONBOARDED = 'relio.onboarded';
 const KEY_PIN = 'relio.pin';
@@ -58,6 +65,13 @@ type AuthContextValue = {
   unlockWithBiometric(): Promise<boolean>;
   pinBlockedFor(): Promise<number>;
   signOut(): Promise<void>;
+  email: string | null;
+  lockDelayMs: number;
+  setLockDelay(ms: number): Promise<void>;
+  disableBiometric(): Promise<void>;
+  updateFullName(name: string): Promise<ActionResult>;
+  changePassword(current: string, next: string): Promise<ActionResult>;
+  deleteAccount(): Promise<ActionResult>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -93,6 +107,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [locked, setLocked] = useState(true);
   const [recovering, setRecovering] = useState(false);
   const backgroundSince = useRef<number | null>(null);
+  const [lockDelayMs, setLockDelayMs] = useState(LOCK_AFTER_BACKGROUND_MS);
+  const lockDelayRef = useRef(LOCK_AFTER_BACKGROUND_MS);
 
   const userId = session?.user.id ?? null;
   const hasPin = !!userId && pinRecord?.userId === userId;
@@ -102,13 +118,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
     (async () => {
-      const [seen, pin, bio, current] = await Promise.all([
+      const [seen, pin, bio, current, delay] = await Promise.all([
         AsyncStorage.getItem(KEY_ONBOARDED).catch(() => null),
         readJson<PinRecord>(KEY_PIN),
         secureStorage.getItem(KEY_BIOMETRIC).catch(() => null),
         supabase ? supabase.auth.getSession().then((r) => r.data.session).catch(() => null) : Promise.resolve(null),
+        AsyncStorage.getItem(KEY_LOCK_DELAY).catch(() => null),
       ]);
       if (!active) return;
+      if (delay !== null && Number.isFinite(Number(delay))) {
+        setLockDelayMs(Number(delay));
+        lockDelayRef.current = Number(delay);
+      }
       setOnboarded(seen === '1');
       setPinRecord(pin);
       setBiometricUser(bio);
@@ -124,14 +145,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // Arrière-plan : rafraîchissement de session suspendu, verrouillage après 30 s.
+  // Arrière-plan : rafraîchissement de session suspendu, verrouillage après le délai choisi.
   useEffect(() => {
     const onChange = (state: AppStateStatus) => {
       if (state === 'active') {
         supabase?.auth.startAutoRefresh();
         const since = backgroundSince.current;
         backgroundSince.current = null;
-        if (since !== null && Date.now() - since > LOCK_AFTER_BACKGROUND_MS) setLocked(true);
+        if (since !== null && Date.now() - since >= lockDelayRef.current) setLocked(true);
       } else if (state === 'background') {
         supabase?.auth.stopAutoRefresh();
         backgroundSince.current = Date.now();
@@ -306,6 +327,52 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setLocked(true);
   }, []);
 
+  const setLockDelay = useCallback(async (ms: number) => {
+    setLockDelayMs(ms);
+    lockDelayRef.current = ms;
+    await AsyncStorage.setItem(KEY_LOCK_DELAY, String(ms)).catch(() => undefined);
+  }, []);
+
+  const disableBiometric = useCallback(async () => {
+    await secureStorage.removeItem(KEY_BIOMETRIC).catch(() => undefined);
+    setBiometricUser(null);
+  }, []);
+
+  const updateFullName = useCallback<AuthContextValue['updateFullName']>(
+    async (name) => {
+      if (!supabase || !userId) return NOT_CONFIGURED;
+      const fullName = name.trim();
+      const { error } = await supabase.auth.updateUser({ data: { full_name: fullName } });
+      if (error) return fail(error);
+      // Le profil serveur suit (sans bloquer si la ligne n'existe pas).
+      await supabase.from('profiles').update({ full_name: fullName }).eq('user_id', userId);
+      return { ok: true };
+    },
+    [userId],
+  );
+
+  const changePassword = useCallback<AuthContextValue['changePassword']>(
+    async (current, next) => {
+      const email = session?.user.email;
+      if (!supabase || !email) return NOT_CONFIGURED;
+      // Vérifie l'ancien mot de passe avant de le remplacer.
+      const check = await supabase.auth.signInWithPassword({ email, password: current });
+      if (check.error) return fail(check.error);
+      const { error } = await supabase.auth.updateUser({ password: next });
+      return error ? fail(error) : { ok: true };
+    },
+    [session],
+  );
+
+  /** Suppression définitive (migration 0003) puis effacement local, comme une déconnexion. */
+  const deleteAccount = useCallback<AuthContextValue['deleteAccount']>(async () => {
+    if (!supabase) return NOT_CONFIGURED;
+    const { error } = await supabase.rpc('delete_my_account');
+    if (error) return fail(error);
+    await signOut();
+    return { ok: true };
+  }, [signOut]);
+
   const value = useMemo<AuthContextValue>(
     () => ({
       ready,
@@ -330,11 +397,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       unlockWithBiometric,
       pinBlockedFor,
       signOut,
+      email: session?.user.email ?? null,
+      lockDelayMs,
+      setLockDelay,
+      disableBiometric,
+      updateFullName,
+      changePassword,
+      deleteAccount,
     }),
     [
       ready, session, onboarded, hasPin, locked, recovering, biometricEnabled, completeOnboarding, signUp,
       verifySignup, resendSignup, signIn, requestPasswordReset, resetPassword, setPin, biometricAvailable,
-      enableBiometric, unlockWithPin, unlockWithBiometric, pinBlockedFor, signOut,
+      enableBiometric, unlockWithPin, unlockWithBiometric, pinBlockedFor, signOut, lockDelayMs, setLockDelay,
+      disableBiometric, updateFullName, changePassword, deleteAccount,
     ],
   );
 

@@ -14,7 +14,7 @@ export interface Db {
 }
 
 /** Version du schéma local (PRAGMA user_version). À incrémenter avec chaque migration. */
-export const LOCAL_SCHEMA_VERSION = 3;
+export const LOCAL_SCHEMA_VERSION = 4;
 
 /** Migrations locales, dans l'ordre. L'index + 1 est la version atteinte. */
 export const LOCAL_MIGRATIONS: string[] = [
@@ -166,6 +166,21 @@ export const LOCAL_MIGRATIONS: string[] = [
     deleted_at text
   );
   create index if not exists recurring_due_idx on recurring_templates(next_due_at);
+  `,
+  // v4 — lot 5 : notifications calculées sur le téléphone (jamais envoyées au serveur).
+  `
+  create table if not exists local_notifications (
+    id text primary key,
+    key text not null unique,
+    type text not null,
+    title text not null,
+    body text not null,
+    href text,
+    created_at text not null,
+    read_at text,
+    pushed_at text
+  );
+  create index if not exists local_notifications_created_idx on local_notifications(created_at);
   `,
 ];
 

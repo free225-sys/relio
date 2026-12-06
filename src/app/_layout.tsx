@@ -12,6 +12,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
 import { resolveRedirect } from '@/auth/gate';
 import { DataProvider } from '@/data/DataProvider';
+import { NotificationRunner } from '@/notifications/NotificationRunner';
 import { colors } from '@/theme/tokens';
 
 SplashScreen.preventAutoHideAsync();
@@ -67,6 +68,7 @@ export default function RootLayout() {
         <DataProvider>
           <StatusBar style="dark" />
           <AccessGate />
+          <NotificationRunner />
           <Stack
             screenOptions={{
               headerShown: false,

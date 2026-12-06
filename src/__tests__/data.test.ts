@@ -24,6 +24,9 @@ import { budgetOverview, copyPreviousBudgets, deleteBudget, monthInsight, saveBu
 import { analyse, lastMonths, periodRange, series } from '@/data/analytics';
 import { addContribution, createGoal, deleteContribution, getGoal, listContributions, listGoals, monthlyEffort } from '@/data/goals';
 import { confirmDue, createRecurring, dueRecurring, listRecurring, monthlyTotals, nextDue, skipDue } from '@/data/recurring';
+import { createCategory, deleteCategory, listAllCategories, updateCategory } from '@/data/categories';
+import { toCsv } from '@/data/export';
+import { listNotifications, markAllRead, pickForPush, refreshNotifications, setNotificationPref, unreadCount } from '@/data/notify';
 import { backoffMs, drainQueue, pullChanges, sameCanonical, type RemoteApi, type RemoteError } from '@/data/sync';
 
 const ALIMENTATION = '10000000-0000-4000-8000-000000000001';
@@ -511,5 +514,84 @@ describe('analyse', () => {
     await spend(20000, at(2026, 10, 25)); // 7 jours précédents : 23 nov.–29 nov.
     await spend(18000, at(2026, 11, 3));
     expect((await analyse(db, '7j', new Date(2026, 11, 6, 18))).changePct).toBe(-10);
+  });
+});
+
+describe('notifications calculées', () => {
+  it('crée chaque alerte une seule fois et respecte les réglages', async () => {
+    const db = await freshDb();
+    const wave = await createAccount(db, USER, { name: 'Wave', account_type: 'mobile_money', opening_balance_minor: 0 }, id);
+    const now = new Date(2026, 11, 9, 10); // mercredi
+    await saveBudget(db, USER, { categoryId: ALIMENTATION, year: 2026, month: 11, limit: 10000, threshold: 75 }, id);
+    await createTransaction(db, USER, { kind: 'expense', amount_minor: 8000, source_account_id: wave.id, category_id: ALIMENTATION, occurred_at: new Date(2026, 11, 8, 12).toISOString() }, id);
+    const g = await createGoal(db, USER, { name: 'Moto', target: 100000, alreadySaved: 60000 }, id);
+
+    const first = await refreshNotifications(db, id, now);
+    expect(first.map((n) => n.title).sort()).toEqual(['Budget Alimentation à 80 %', '« Moto » : la moitié du chemin']);
+    expect(await refreshNotifications(db, id, now)).toHaveLength(0); // pas de doublon
+
+    await createTransaction(db, USER, { kind: 'expense', amount_minor: 3000, source_account_id: wave.id, category_id: ALIMENTATION, occurred_at: now.toISOString() }, id);
+    await setNotificationPref(db, 'goal', false);
+    await addContribution(db, USER, g.id, { amount: 40000 }, id);
+    expect((await refreshNotifications(db, id, now)).map((n) => n.title)).toEqual(['Budget Alimentation dépassé']);
+    expect(await unreadCount(db)).toBe(3);
+    await markAllRead(db);
+    expect(await unreadCount(db)).toBe(0);
+    expect(await listNotifications(db)).toHaveLength(3);
+  });
+
+  it('plafonne les notifications Android à 3 par jour, hors heures calmes', async () => {
+    const db = await freshDb();
+    const mk = async (n: number) => {
+      for (let i = 0; i < n; i++) await createGoal(db, USER, { name: `But ${i}-${Math.random()}`, target: 1000, alreadySaved: 1000 }, id);
+    };
+    await mk(4);
+    const day = new Date(2026, 11, 9, 10);
+    const fresh = await refreshNotifications(db, id, day);
+    expect(fresh).toHaveLength(4);
+    expect(await pickForPush(db, fresh, day)).toHaveLength(3);
+    await mk(1);
+    expect(await pickForPush(db, await refreshNotifications(db, id, day), day)).toHaveLength(0);
+    await mk(1);
+    expect(await pickForPush(db, await refreshNotifications(db, id, new Date(2026, 11, 10, 22)), new Date(2026, 11, 10, 22))).toHaveLength(0);
+  });
+
+  it('signale une semaine plus chargée à partir du mercredi', async () => {
+    const db = await freshDb();
+    const wave = await createAccount(db, USER, { name: 'Wave', account_type: 'mobile_money', opening_balance_minor: 0 }, id);
+    const spend = (amount: number, d: Date) => createTransaction(db, USER, { kind: 'expense', amount_minor: amount, source_account_id: wave.id, category_id: TRANSPORT, occurred_at: d.toISOString() }, id);
+    await spend(10000, new Date(2026, 11, 1, 12)); // mardi précédent
+    await spend(20000, new Date(2026, 11, 8, 12)); // mardi
+    expect(await refreshNotifications(db, id, new Date(2026, 11, 8, 18))).toHaveLength(0); // mardi : trop tôt
+    expect((await refreshNotifications(db, id, new Date(2026, 11, 9, 18))).map((n) => n.type)).toEqual(['trend']);
+  });
+});
+
+describe('export et catégories', () => {
+  it('produit un CSV lisible par Excel en français', async () => {
+    const db = await freshDb();
+    const wave = await createAccount(db, USER, { name: 'Wave', account_type: 'mobile_money', opening_balance_minor: 0 }, id);
+    await createTransaction(db, USER, { kind: 'expense', amount_minor: 4500, source_account_id: wave.id, category_id: ALIMENTATION, merchant: 'Chez "Tantie"; Cocody', occurred_at: new Date(2026, 11, 6, 9).toISOString() }, id);
+    const csv = toCsv(await listTransactions(db));
+    expect(csv.startsWith('\uFEFFDate;Type;Montant (FCFA)')).toBe(true);
+    expect(csv).toContain('06/12/2026;Dépense;-4500;Alimentation;Wave;;;"Chez ""Tantie""; Cocody";');
+  });
+
+  it('gère les catégories personnelles sans toucher aux catégories par défaut', async () => {
+    const db = await freshDb();
+    const { api, tables } = fakeServer();
+    const tontine = await createCategory(db, USER, { name: 'Tontine', kind: 'expense', iconKey: 'repeat' }, id);
+    await expect(createCategory(db, USER, { name: 'tontine', kind: 'expense', iconKey: 'repeat' }, id)).rejects.toBeInstanceOf(DomainError);
+    await expect(updateCategory(db, ALIMENTATION, { name: 'Nourriture' }, id)).rejects.toBeInstanceOf(DomainError);
+    await updateCategory(db, tontine.id, { name: 'Tontine du quartier' }, id);
+    await drainQueue(db, api);
+    expect(tables.categories!.get(tontine.id)).toMatchObject({ name: 'Tontine du quartier', is_system: false, user_id: USER, revision: 2 });
+
+    const wave = await createAccount(db, USER, { name: 'Wave', account_type: 'mobile_money', opening_balance_minor: 0 }, id);
+    await createTransaction(db, USER, { kind: 'expense', amount_minor: 5000, source_account_id: wave.id, category_id: tontine.id }, id);
+    await expect(deleteCategory(db, tontine.id, id)).rejects.toBeInstanceOf(DomainError);
+    await updateCategory(db, tontine.id, { archived: true }, id);
+    expect(await listCategories(db, 'expense')).toHaveLength(11); // archivée : plus proposée
+    expect((await listAllCategories(db)).find((c) => c.id === tontine.id)).toMatchObject({ is_archived: 1, uses: 1 });
   });
 });

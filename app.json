@@ -44,7 +44,14 @@
           "faceIDPermission": "RELIO utilise Face ID pour déverrouiller l’appli."
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      "expo-sharing",
+      [
+        "expo-notifications",
+        {
+          "color": "#1B5E43"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
