@@ -42,18 +42,29 @@ export function dayKey(iso: string): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-/** Lit « JJ/MM/AAAA » ; renvoie null si la date est invalide ou dans le futur. */
-export function parseDayInput(text: string, now: Date = new Date()): Date | null {
+/** Lit « JJ/MM/AAAA » ; renvoie null si la date est invalide (ou future, sauf `allowFuture`). */
+export function parseDayInput(text: string, now: Date = new Date(), allowFuture = false): Date | null {
   const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(text.trim());
   if (!m) return null;
   const [day, month, year] = [Number(m[1]), Number(m[2]) - 1, Number(m[3])];
   const d = new Date(year, month, day, 12, 0);
   if (d.getFullYear() !== year || d.getMonth() !== month || d.getDate() !== day) return null;
-  if (startOfDay(d) > startOfDay(now)) return null;
+  if (!allowFuture && startOfDay(d) > startOfDay(now)) return null;
   return d;
 }
 
 export function formatDayInput(iso: string): string {
   const d = new Date(iso);
   return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+}
+
+/** « AAAA-MM-JJ » (colonnes date du serveur), en heure locale. */
+export function toDateOnly(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/** « 30 juin 2027 » à partir de « AAAA-MM-JJ » ou d'un horodatage. */
+export function longDate(value: string): string {
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T12:00:00`) : new Date(value);
+  return `${d.getDate() === 1 ? '1er' : d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
 }

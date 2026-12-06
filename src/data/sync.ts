@@ -207,7 +207,7 @@ async function drain(db: Db, api: RemoteApi, now: () => number): Promise<DrainRe
   return report;
 }
 
-const PULL_TABLES: EntityType[] = ['categories', 'accounts', 'transactions', 'budgets'];
+const PULL_TABLES: EntityType[] = ['categories', 'accounts', 'transactions', 'budgets', 'savings_goals', 'goal_contributions', 'recurring_templates'];
 const PULL_PAGE = 500;
 
 function toLocal(entity: EntityType, row: Record<string, unknown>): Record<string, unknown> {

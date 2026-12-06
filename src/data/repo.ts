@@ -36,7 +36,7 @@ export async function ensureLocalUser(db: Db, userId: string): Promise<void> {
 
 /** Efface toutes les données de l'utilisateur et la file d'envoi (déconnexion). */
 export async function wipeUserData(db: Db): Promise<void> {
-  await db.exec('delete from budgets; delete from transactions; delete from accounts; delete from categories; delete from sync_queue; delete from meta;');
+  await db.exec('delete from goal_contributions; delete from savings_goals; delete from recurring_templates; delete from budgets; delete from transactions; delete from accounts; delete from categories; delete from sync_queue; delete from meta;');
 }
 
 export async function seedSystemCategories(db: Db): Promise<void> {
@@ -62,7 +62,7 @@ export function canonicalPayload(entity: EntityType, row: Record<string, unknown
   return out;
 }
 
-async function enqueue(
+export async function enqueue(
   tx: Db,
   newId: NewId,
   entity: EntityType,
@@ -78,7 +78,7 @@ async function enqueue(
   );
 }
 
-function insertSql(table: string, row: Record<string, unknown>): [string, SqlValue[]] {
+export function insertSql(table: string, row: Record<string, unknown>): [string, SqlValue[]] {
   const cols = Object.keys(row);
   return [
     `insert into ${table} (${cols.join(', ')}) values (${cols.map(() => '?').join(', ')})`,
@@ -98,6 +98,15 @@ function assertAmount(amount: number) {
 // ── Comptes ────────────────────────────────────────────────────────────────
 
 export type NewAccount = { name: string; account_type: AccountType; provider?: string | null; opening_balance_minor: number };
+
+/** Crée une ligne et sa ligne d'envoi dans la même transaction. */
+export async function createRow<T extends { id: string; user_id: string; revision: number }>(db: Db, newId: NewId, table: EntityType, row: T): Promise<T> {
+  await db.transaction(async (tx) => {
+    await tx.run(...insertSql(table, row));
+    await enqueue(tx, newId, table, 'create', row, null);
+  });
+  return row;
+}
 
 export async function createAccount(db: Db, userId: string, input: NewAccount, newId: NewId): Promise<Account> {
   if (!input.name.trim()) throw new DomainError('Le nom du compte est obligatoire.');
@@ -127,7 +136,7 @@ export async function createAccount(db: Db, userId: string, input: NewAccount, n
   return account;
 }
 
-async function mutate<T extends { id: string; user_id: string; revision: number }>(
+export async function mutate<T extends { id: string; user_id: string; revision: number }>(
   db: Db,
   table: EntityType,
   id: string,
@@ -199,6 +208,16 @@ export function checkShape(t: Pick<Transaction, 'kind' | 'source_account_id' | '
 }
 
 export async function createTransaction(db: Db, userId: string, input: NewTransaction, newId: NewId): Promise<Transaction> {
+  const tx = buildTransaction(userId, input, newId);
+  await db.transaction(async (t) => {
+    await t.run(...insertSql('transactions', tx));
+    await enqueue(t, newId, 'transactions', 'create', tx, null);
+  });
+  return tx;
+}
+
+/** Construit et vérifie une transaction, sans l'écrire (pour l'écrire avec d'autres lignes). */
+export function buildTransaction(userId: string, input: NewTransaction, newId: NewId): Transaction {
   assertAmount(input.amount_minor);
   const now = nowIso();
   const tx: Transaction = {
@@ -222,10 +241,6 @@ export async function createTransaction(db: Db, userId: string, input: NewTransa
     deleted_at: null,
   };
   checkShape(tx);
-  await db.transaction(async (t) => {
-    await t.run(...insertSql('transactions', tx));
-    await enqueue(t, newId, 'transactions', 'create', tx, null);
-  });
   return tx;
 }
 

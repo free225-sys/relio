@@ -6,11 +6,13 @@ import { useAuth } from '@/auth/AuthProvider';
 import { AppText } from '@/components/AppText';
 import { Bar, statusColor } from '@/components/Bar';
 import { Button } from '@/components/Button';
+import { DueList } from '@/components/DueList';
 import { Icon } from '@/components/Icon';
 import { MonthSwitcher } from '@/components/MonthSwitcher';
 import { SyncBadge } from '@/components/page';
 import { budgetOverview, monthBounds, monthInsight, spendingByCategory, spendingTrend } from '@/data/budgets';
 import { useQuery } from '@/data/DataProvider';
+import { dueRecurring } from '@/data/recurring';
 import { listAccounts, listTransactions, periodTotals, type TransactionRow } from '@/data/repo';
 import { formatAmount, formatSigned, HIDDEN_AMOUNT } from '@/lib/format';
 import { setHidden, useHiddenAmounts } from '@/state/privacy';
@@ -34,6 +36,7 @@ export default function HomeScreen() {
   const { data: cats } = useQuery((d) => spendingByCategory(d, from, to), [from, to]);
   const { data: insight } = useQuery((d) => monthInsight(d, year, month), [year, month]);
   const { data: recent } = useQuery((d) => listTransactions(d, { limit: 5 }));
+  const { data: due } = useQuery((d) => dueRecurring(d));
 
   const money = (v: number) => (hidden ? HIDDEN_AMOUNT : formatAmount(v));
   const available = (accounts ?? []).reduce((s, a) => s + a.balance_minor, 0);
@@ -93,6 +96,8 @@ export default function HomeScreen() {
       </View>
 
       <SyncBadge />
+
+      {due && due.length > 0 && <DueList items={due} />}
 
       {noAccount && (
         <View style={styles.card}>

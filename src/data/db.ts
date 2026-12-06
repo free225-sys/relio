@@ -14,7 +14,7 @@ export interface Db {
 }
 
 /** Version du schéma local (PRAGMA user_version). À incrémenter avec chaque migration. */
-export const LOCAL_SCHEMA_VERSION = 2;
+export const LOCAL_SCHEMA_VERSION = 3;
 
 /** Migrations locales, dans l'ordre. L'index + 1 est la version atteinte. */
 export const LOCAL_MIGRATIONS: string[] = [
@@ -113,6 +113,59 @@ export const LOCAL_MIGRATIONS: string[] = [
     deleted_at text
   );
   create index if not exists budgets_month_idx on budgets(month_start);
+  `,
+  // v3 — lot 4 : objectifs d'épargne, versements et retraits, paiements récurrents.
+  `
+  create table if not exists savings_goals (
+    id text primary key,
+    user_id text not null,
+    name text not null,
+    target_minor integer not null check (target_minor > 0),
+    currency_code text not null default 'XOF',
+    target_date text,
+    icon_key text,
+    linked_account_id text,
+    is_completed integer not null default 0,
+    revision integer not null default 1,
+    client_updated_at text,
+    created_at text not null,
+    updated_at text not null,
+    deleted_at text
+  );
+  create table if not exists goal_contributions (
+    id text primary key,
+    user_id text not null,
+    goal_id text not null,
+    amount_minor integer not null check (amount_minor <> 0),
+    contributed_at text not null,
+    note text,
+    linked_transaction_id text,
+    revision integer not null default 1,
+    client_updated_at text,
+    created_at text not null,
+    updated_at text not null,
+    deleted_at text
+  );
+  create index if not exists contributions_goal_idx on goal_contributions(goal_id, contributed_at);
+  create table if not exists recurring_templates (
+    id text primary key,
+    user_id text not null,
+    kind text not null check (kind in ('expense','income')),
+    amount_minor integer not null check (amount_minor > 0),
+    currency_code text not null default 'XOF',
+    account_id text not null,
+    category_id text not null,
+    title text not null,
+    frequency text not null check (frequency in ('weekly','monthly','yearly')),
+    next_due_at text not null,
+    is_active integer not null default 1,
+    revision integer not null default 1,
+    client_updated_at text,
+    created_at text not null,
+    updated_at text not null,
+    deleted_at text
+  );
+  create index if not exists recurring_due_idx on recurring_templates(next_due_at);
   `,
 ];
 

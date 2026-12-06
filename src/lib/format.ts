@@ -28,3 +28,9 @@ export function formatSigned(value: number, options: { hidden?: boolean } = {}):
   const body = options.hidden ? HIDDEN_AMOUNT : formatAmount(value);
   return sign ? `${sign}${NBSP}${body}` : body;
 }
+
+/** Lit un montant saisi au clavier (« 150 000 » → 150000) ; 0 si vide. */
+export function parseAmountInput(text: string): number {
+  const digits = text.replace(/\D/g, '').slice(0, 11);
+  return digits ? Number(digits) : 0;
+}
