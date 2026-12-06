@@ -310,3 +310,12 @@ DEV` unlocks first application. Do not merge PR #1 or start Lot 1.
 - Dev Lead decision: RELIO emails (signup and reset codes) go through the Relais IT SMTP server,
   configured in Supabase (Authentication → Emails → SMTP Settings) before real users. The SMTP
   password is entered by the Dev Lead directly in the dashboard; it is never stored in the repo.
+
+## 2026-12-06 — Supabase DEV email configuration; lot 1 APK
+
+- Custom SMTP enabled: Hostinger `smtp.hostinger.com:465`, user and sender `contact@relaisit.com`,
+  sender name "RELIO". Password typed by the Dev Lead in the dashboard (not known to Claude, not in Git).
+- Templates "Confirm sign up" and "Reset password" rewritten in French with `{{ .Token }}`
+  (6-digit code, subject includes the code). Email OTP length set from 8 to 6 digits; minimum
+  password length set from 6 to 8 to match the app. "Confirm email" remains enabled.
+- EAS build `f90a9b35-8bed-4c11-9361-bd2a02117d96` (commit d2422fb, lot 1): succeeded in 15 min.
