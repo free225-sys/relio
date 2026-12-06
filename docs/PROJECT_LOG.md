@@ -341,3 +341,16 @@ DEV` unlocks first application. Do not merge PR #1 or start Lot 1.
 - Tests: 94 Jest tests, 17 of them on a real in-memory SQLite (sql.js) with a simulated server that
   enforces the 0001 revision rules (offline retry, lost create ack, conflict, permanent failure, pull).
 - Known limit: logging out with unsent mutations loses them (warning planned in lot 5).
+
+## 2026-12-06 — Lot 2b: entry, transaction list, detail
+
+- + menu → expense / income / transfer sheets: amount keypad (integers, `000` key), category grid
+  (system categories), account chips (first account preselected, transfer excludes the source),
+  optional details (today / yesterday / other date `JJ/MM/AAAA`, merchant or label, note).
+- Transactions tab: month navigation, monthly income/expense totals (transfers excluded), search
+  (label, merchant, note, category), kind chips, advanced filters sheet (account, category),
+  grouped by day with day totals, sync status, empty states.
+- Detail: amount, type, category, accounts, date, note; edit (same form, keeps original time if the
+  day is unchanged), duplicate (dated now), delete with confirmation (soft delete, synced).
+- Tests: 97 (date helpers added). Android bundle builds.
+- Not yet: receipt photo (needs migration 0002 + storage bucket); home screen numbers (lot 3).
