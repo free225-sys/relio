@@ -17,6 +17,8 @@ export type RouteLink = {
   label: string;
   /** Remplace l'écran courant au lieu de l'empiler (passage de l'accès à l'appli). */
   replace?: boolean;
+  /** Action à exécuter avant la navigation. */
+  action?: 'logout';
 };
 
 export type RouteSpec = {
@@ -150,7 +152,7 @@ export const ROUTES: RouteSpec[] = [
       { href: '/settings/privacy', label: 'Confidentialité' },
       { href: '/settings/help', label: 'Aide et support' },
       { href: '/legal', label: 'Conditions d’utilisation' },
-      { href: '/login', label: 'Se déconnecter', replace: true },
+      { href: '/login', label: 'Se déconnecter', replace: true, action: 'logout' },
     ],
   },
   {

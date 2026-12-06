@@ -4,17 +4,42 @@ import { PlusJakartaSans_600SemiBold } from '@expo-google-fonts/plus-jakarta-san
 import { PlusJakartaSans_700Bold } from '@expo-google-fonts/plus-jakarta-sans/700Bold';
 import { PlusJakartaSans_800ExtraBold } from '@expo-google-fonts/plus-jakarta-sans/800ExtraBold';
 import { useFonts } from 'expo-font';
-import { SplashScreen, Stack, type NativeStackNavigationOptions } from 'expo-router';
+import { SplashScreen, Stack, router, usePathname, type Href, type NativeStackNavigationOptions } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AuthProvider, useAuth } from '@/auth/AuthProvider';
+import { resolveRedirect } from '@/auth/gate';
 import { colors } from '@/theme/tokens';
 
 SplashScreen.preventAutoHideAsync();
 
 /** Grande feuille de saisie, ouverte depuis le bas. */
 const sheet: NativeStackNavigationOptions = { presentation: 'formSheet', sheetAllowedDetents: [0.92], sheetCornerRadius: 24 };
+
+/** Redirige selon la session : accès, création du PIN, verrouillage ou appli. */
+function AccessGate() {
+  const auth = useAuth();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    const target = resolveRedirect(
+      {
+        ready: auth.ready,
+        signedIn: !!auth.session,
+        onboarded: auth.onboarded,
+        hasPin: auth.hasPin,
+        locked: auth.locked,
+        recovering: auth.recovering,
+      },
+      pathname,
+    );
+    if (target && target !== pathname) router.replace(target as Href);
+  }, [auth.ready, auth.session, auth.onboarded, auth.hasPin, auth.locked, auth.recovering, pathname]);
+
+  return null;
+}
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
@@ -33,22 +58,25 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-        <Stack.Screen name="index" />
-        <Stack.Screen name="(auth)" />
-        <Stack.Screen name="(tabs)" />
+      <AuthProvider>
+        <StatusBar style="dark" />
+        <AccessGate />
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+          <Stack.Screen name="index" />
+          <Stack.Screen name="(auth)" />
+          <Stack.Screen name="(tabs)" />
 
-        {/* Feuilles de saisie */}
-        <Stack.Screen name="add/index" options={{ presentation: 'formSheet', sheetAllowedDetents: [0.45], sheetCornerRadius: 24 }} />
-        <Stack.Screen name="add/expense" options={sheet} />
-        <Stack.Screen name="add/income" options={sheet} />
-        <Stack.Screen name="add/transfer" options={sheet} />
-        <Stack.Screen name="transactions/filters" options={sheet} />
-        <Stack.Screen name="budgets/edit" options={sheet} />
-        <Stack.Screen name="goals/new" options={sheet} />
-        <Stack.Screen name="recurring/new" options={sheet} />
-      </Stack>
+          {/* Feuilles de saisie */}
+          <Stack.Screen name="add/index" options={{ presentation: 'formSheet', sheetAllowedDetents: [0.45], sheetCornerRadius: 24 }} />
+          <Stack.Screen name="add/expense" options={sheet} />
+          <Stack.Screen name="add/income" options={sheet} />
+          <Stack.Screen name="add/transfer" options={sheet} />
+          <Stack.Screen name="transactions/filters" options={sheet} />
+          <Stack.Screen name="budgets/edit" options={sheet} />
+          <Stack.Screen name="goals/new" options={sheet} />
+          <Stack.Screen name="recurring/new" options={sheet} />
+        </Stack>
+      </AuthProvider>
     </SafeAreaProvider>
   );
 }

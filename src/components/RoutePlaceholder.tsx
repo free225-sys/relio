@@ -2,6 +2,7 @@ import { router, type Href } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useAuth } from '@/auth/AuthProvider';
 import { AppText } from '@/components/AppText';
 import { BrandMark } from '@/components/BrandMark';
 import { Icon } from '@/components/Icon';
@@ -20,8 +21,13 @@ export function RoutePlaceholder({ id }: { id: string }) {
   const isSheet = route.group === 'feuilles' || route.id === 'add';
   const isTab = route.group === 'onglets' && !isSheet;
   const canGoBack = !isTab && router.canGoBack();
+  const { signOut } = useAuth();
 
-  const open = (link: RouteLink) => {
+  const open = async (link: RouteLink) => {
+    if (link.action === 'logout') {
+      await signOut(); // la règle d'accès ramène à la connexion
+      return;
+    }
     const href = link.href as Href;
     if (link.replace) router.replace(href);
     else router.push(href);
