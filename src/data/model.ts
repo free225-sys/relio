@@ -3,7 +3,7 @@
 export type AccountType = 'cash' | 'mobile_money' | 'bank' | 'card' | 'other';
 export type TransactionKind = 'expense' | 'income' | 'transfer';
 export type CategoryKind = 'expense' | 'income';
-export type EntityType = 'accounts' | 'categories' | 'transactions';
+export type EntityType = 'accounts' | 'categories' | 'transactions' | 'budgets';
 
 export type Account = {
   id: string;
@@ -59,6 +59,23 @@ export type Transaction = {
   deleted_at: string | null;
 };
 
+export type Budget = {
+  id: string;
+  user_id: string;
+  category_id: string | null;
+  /** Premier jour du mois, « AAAA-MM-01 ». */
+  month_start: string;
+  limit_minor: number;
+  currency_code: string;
+  /** Seuils d'alerte en %, stockés en JSON localement (tableau côté serveur). */
+  alert_thresholds: string;
+  revision: number;
+  client_updated_at: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+};
+
 /** Colonnes envoyées au serveur pour chaque table (celles que le client contrôle). */
 export const SYNC_COLUMNS: Record<EntityType, string[]> = {
   accounts: [
@@ -74,7 +91,14 @@ export const SYNC_COLUMNS: Record<EntityType, string[]> = {
     'category_id', 'title', 'merchant', 'note', 'payment_method', 'occurred_at', 'revision',
     'client_updated_at', 'deleted_at',
   ],
+  budgets: [
+    'id', 'user_id', 'category_id', 'month_start', 'limit_minor', 'currency_code', 'alert_thresholds', 'revision',
+    'client_updated_at', 'deleted_at',
+  ],
 };
+
+/** Colonnes tableau côté serveur, stockées en JSON en SQLite. */
+export const ARRAY_COLUMNS = new Set(['alert_thresholds']);
 
 /** Colonnes booléennes côté serveur, stockées 0/1 en SQLite. */
 export const BOOLEAN_COLUMNS = new Set(['is_archived', 'is_system']);

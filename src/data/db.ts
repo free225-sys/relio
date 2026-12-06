@@ -14,7 +14,7 @@ export interface Db {
 }
 
 /** Version du schéma local (PRAGMA user_version). À incrémenter avec chaque migration. */
-export const LOCAL_SCHEMA_VERSION = 1;
+export const LOCAL_SCHEMA_VERSION = 2;
 
 /** Migrations locales, dans l'ordre. L'index + 1 est la version atteinte. */
 export const LOCAL_MIGRATIONS: string[] = [
@@ -95,6 +95,24 @@ export const LOCAL_MIGRATIONS: string[] = [
     updated_at text not null
   );
   create index if not exists sync_queue_order_idx on sync_queue(created_at);
+  `,
+  // v2 — lot 3 : budgets mensuels (catégorie vide = budget global).
+  `
+  create table if not exists budgets (
+    id text primary key,
+    user_id text not null,
+    category_id text,
+    month_start text not null,
+    limit_minor integer not null check (limit_minor > 0),
+    currency_code text not null default 'XOF',
+    alert_thresholds text not null default '[50,75,90,100]',
+    revision integer not null default 1,
+    client_updated_at text,
+    created_at text not null,
+    updated_at text not null,
+    deleted_at text
+  );
+  create index if not exists budgets_month_idx on budgets(month_start);
   `,
 ];
 

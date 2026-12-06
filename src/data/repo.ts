@@ -1,5 +1,6 @@
 import { nowIso, type Db, type SqlValue } from '@/data/db';
 import {
+  ARRAY_COLUMNS,
   BOOLEAN_COLUMNS,
   SYNC_COLUMNS,
   SYSTEM_CATEGORIES,
@@ -35,7 +36,7 @@ export async function ensureLocalUser(db: Db, userId: string): Promise<void> {
 
 /** Efface toutes les données de l'utilisateur et la file d'envoi (déconnexion). */
 export async function wipeUserData(db: Db): Promise<void> {
-  await db.exec('delete from transactions; delete from accounts; delete from categories; delete from sync_queue; delete from meta;');
+  await db.exec('delete from budgets; delete from transactions; delete from accounts; delete from categories; delete from sync_queue; delete from meta;');
 }
 
 export async function seedSystemCategories(db: Db): Promise<void> {
@@ -56,7 +57,7 @@ export function canonicalPayload(entity: EntityType, row: Record<string, unknown
   const out: Record<string, unknown> = {};
   for (const col of SYNC_COLUMNS[entity]) {
     const v = row[col] ?? null;
-    out[col] = BOOLEAN_COLUMNS.has(col) ? Boolean(v) : v;
+    out[col] = BOOLEAN_COLUMNS.has(col) ? Boolean(v) : ARRAY_COLUMNS.has(col) && typeof v === 'string' ? JSON.parse(v) : v;
   }
   return out;
 }

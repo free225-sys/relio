@@ -20,9 +20,11 @@ import {
   updateAccount,
   updateTransaction,
 } from '@/data/repo';
+import { budgetOverview, copyPreviousBudgets, deleteBudget, monthInsight, saveBudget, spendingTrend } from '@/data/budgets';
 import { backoffMs, drainQueue, pullChanges, sameCanonical, type RemoteApi, type RemoteError } from '@/data/sync';
 
 const ALIMENTATION = '10000000-0000-4000-8000-000000000001';
+const TRANSPORT = '10000000-0000-4000-8000-000000000002';
 const SALAIRE = '20000000-0000-4000-8000-000000000001';
 const USER = 'aaaaaaaa-0000-4000-8000-000000000001';
 
@@ -174,7 +176,7 @@ describe('écritures et soldes', () => {
 
 /** Serveur simulé : mêmes règles que la migration 0001 (révision +1, clé unique). */
 function fakeServer(opts: { failNext?: RemoteError; loseAckOnce?: boolean } = {}) {
-  const tables: Record<string, Map<string, Record<string, unknown>>> = { accounts: new Map(), categories: new Map(), transactions: new Map() };
+  const tables: Record<string, Map<string, Record<string, unknown>>> = { accounts: new Map(), categories: new Map(), transactions: new Map(), budgets: new Map() };
   let clock = 0;
   let failNext = opts.failNext;
   let loseAck = opts.loseAckOnce ?? false;
@@ -308,5 +310,85 @@ describe('synchronisation', () => {
     expect(backoffMs(3, () => 1)).toBe(8000);
     expect(backoffMs(30, () => 1)).toBe(15 * 60 * 1000);
     expect(backoffMs(1, () => 0)).toBe(1000);
+  });
+});
+
+describe('budgets et accueil', () => {
+  const at = (y: number, m: number, d: number) => new Date(y, m, d, 12).toISOString();
+
+  async function setup() {
+    const db = await freshDb();
+    const wave = await createAccount(db, USER, { name: 'Wave', account_type: 'mobile_money', opening_balance_minor: 500000 }, id);
+    const cash = await createAccount(db, USER, { name: 'Espèces', account_type: 'cash', opening_balance_minor: 0 }, id);
+    const spend = (amount: number, category: string, when: string) =>
+      createTransaction(db, USER, { kind: 'expense', amount_minor: amount, source_account_id: wave.id, category_id: category, occurred_at: when }, id);
+    return { db, wave, cash, spend };
+  }
+
+  it('calcule dépensé, pourcentage et statut ; exclut transferts et suppressions', async () => {
+    const { db, wave, cash, spend } = await setup();
+    await saveBudget(db, USER, { categoryId: ALIMENTATION, year: 2026, month: 11, limit: 10000, threshold: 75 }, id);
+    await saveBudget(db, USER, { categoryId: TRANSPORT, year: 2026, month: 11, limit: 5000, threshold: 90 }, id);
+    await spend(8000, ALIMENTATION, at(2026, 11, 3));
+    const gone = await spend(4000, ALIMENTATION, at(2026, 11, 4));
+    await deleteTransaction(db, gone.id, id);
+    await spend(6000, TRANSPORT, at(2026, 11, 5));
+    await spend(9000, ALIMENTATION, at(2026, 10, 20)); // mois précédent
+    await createTransaction(db, USER, { kind: 'transfer', amount_minor: 20000, source_account_id: wave.id, destination_account_id: cash.id, occurred_at: at(2026, 11, 5) }, id);
+
+    const o = await budgetOverview(db, 2026, 11);
+    expect(o.lines.map((l) => [l.name, l.spent, l.pct, l.status])).toEqual([
+      ['Transport', 6000, 120, 'depasse'],
+      ['Alimentation', 8000, 80, 'attention'],
+    ]);
+    expect(o.global).toMatchObject({ explicit: false, limit: 15000, spent: 14000, pct: 93 });
+    expect(o.alerts).toBe(2);
+    expect(await monthInsight(db, 2026, 11)).toContain('Transport est dépassé');
+  });
+
+  it('met à jour le budget existant au lieu d’en créer un second, et refuse un revenu', async () => {
+    const { db } = await setup();
+    const a = await saveBudget(db, USER, { categoryId: ALIMENTATION, year: 2026, month: 11, limit: 10000, threshold: 75 }, id);
+    const b = await saveBudget(db, USER, { categoryId: ALIMENTATION, year: 2026, month: 11, limit: 12000, threshold: 50 }, id);
+    expect(b.id).toBe(a.id);
+    expect(b.revision).toBe(2);
+    expect(JSON.parse(b.alert_thresholds)).toEqual([50, 100]);
+    await expect(saveBudget(db, USER, { categoryId: SALAIRE, year: 2026, month: 11, limit: 1000, threshold: 75 }, id)).rejects.toBeInstanceOf(DomainError);
+    await expect(saveBudget(db, USER, { categoryId: null, year: 2026, month: 11, limit: 0, threshold: 75 }, id)).rejects.toBeInstanceOf(DomainError);
+  });
+
+  it('prend le plafond global saisi en priorité et recopie le mois précédent', async () => {
+    const { db } = await setup();
+    await saveBudget(db, USER, { categoryId: ALIMENTATION, year: 2026, month: 10, limit: 10000, threshold: 75 }, id);
+    await saveBudget(db, USER, { categoryId: null, year: 2026, month: 10, limit: 200000, threshold: 90 }, id);
+    expect((await budgetOverview(db, 2026, 11)).previousMonthHasBudgets).toBe(true);
+    expect(await copyPreviousBudgets(db, USER, 2026, 11, id)).toBe(2);
+    expect(await copyPreviousBudgets(db, USER, 2026, 11, id)).toBe(0);
+    const o = await budgetOverview(db, 2026, 11);
+    expect(o.global).toMatchObject({ explicit: true, limit: 200000, threshold: 90 });
+    await deleteBudget(db, o.global!.id!, id);
+    expect((await budgetOverview(db, 2026, 11)).global).toMatchObject({ explicit: false, limit: 10000 });
+  });
+
+  it('compare au mois précédent à date équivalente', async () => {
+    const { db, spend } = await setup();
+    await spend(10000, ALIMENTATION, at(2026, 10, 3));
+    await spend(50000, ALIMENTATION, at(2026, 10, 25)); // après le 6 : hors comparaison
+    await spend(15000, ALIMENTATION, at(2026, 11, 2));
+    const now = new Date(2026, 11, 6, 18);
+    expect(await spendingTrend(db, 2026, 11, now)).toEqual({ current: 15000, previous: 10000, changePct: 50 });
+    expect(await monthInsight(db, 2026, 11, now)).toBe('Vos dépenses Alimentation sont 50 % plus élevées qu’à la même date le mois dernier.');
+  });
+
+  it('synchronise les budgets avec les seuils en tableau', async () => {
+    const { db } = await setup();
+    const { api, tables } = fakeServer();
+    const b = await saveBudget(db, USER, { categoryId: ALIMENTATION, year: 2026, month: 11, limit: 10000, threshold: 75 }, id);
+    await drainQueue(db, api);
+    expect(tables.budgets!.get(b.id)).toMatchObject({ alert_thresholds: [75, 100], month_start: '2026-12-01', category_id: ALIMENTATION });
+
+    const phone = await freshDb();
+    await pullChanges(phone, api);
+    expect((await budgetOverview(phone, 2026, 11)).lines[0]).toMatchObject({ limit: 10000, threshold: 75 });
   });
 });
