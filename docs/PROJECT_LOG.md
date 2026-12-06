@@ -304,3 +304,9 @@ DEV` unlocks first application. Do not merge PR #1 or start Lot 1.
 
 ### Next
 - Device test on APK; then Issue #3 Auth/RLS A/B isolation checks with two real accounts.
+
+## 2026-12-06 — Email sending
+
+- Dev Lead decision: RELIO emails (signup and reset codes) go through the Relais IT SMTP server,
+  configured in Supabase (Authentication → Emails → SMTP Settings) before real users. The SMTP
+  password is entered by the Dev Lead directly in the dashboard; it is never stored in the repo.
