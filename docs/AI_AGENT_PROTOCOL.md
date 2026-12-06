@@ -3,10 +3,12 @@
 This file is mandatory reading for every AI model or human contributor before modifying RELIO.
 
 ## Authority
-Approved decisions are documented in:
-1. `docs/RELIO_TECHNICAL_FOUNDATION.md`
+Since 2026-12-06 (Dev Lead decision), approved decisions are documented in, by priority:
+1. "RELIO — Revue fonctionnelle et plan de développement" (Claude Docs,
+   https://claude.ai/artifact/BecqGrHjzdoCK5wH41k46K) — routes, business rules, decisions, lot plan
 2. current database migrations
-3. approved design reference
+3. `docs/RELIO_TECHNICAL_FOUNDATION.md`, where it does not contradict (1)
+4. approved design reference ("Relais IT mobile app", Claude Design)
 
 Do not silently override these decisions.
 
@@ -59,13 +61,13 @@ Stop and request a Dev Lead decision when:
 - two approved documents conflict
 - an external provider/API credential is required
 
-## 9. Multi-agent GitHub coordination
+## 9. GitHub coordination
 
-GitHub becomes the technical source of truth once the RELIO repository is initialized.
+GitHub is the technical source of truth for code and migrations.
 
-- Codex is implementation owner.
-- Grok reviews architecture, ledger integrity, PostgreSQL, RLS, and synchronization.
-- Dev Lead resolves disagreements and approves migrations/architecture changes.
+- Since 2026-12-06, Claude is the implementation owner for all lots (replacing Codex).
+- Dev Lead (Wilkam, `free225-sys`) validates each lot and approves migrations/architecture changes.
+- Grok reviews remain optional, on Dev Lead request.
 - Never run two agents as concurrent writers on the same migration/file set.
 - Review requests live under `docs/reviews/`.
 - Accepted review decisions are recorded in `PROJECT_LOG.md`.

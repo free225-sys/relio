@@ -202,3 +202,44 @@ DEV` unlocks first application. Do not merge PR #1 or start Lot 1.
 - Connector scheduling did not establish concurrent execution; only direct-session evidence can close these concurrency gates.
 - Disposable connector fixtures remain under test Auth UUID `e3000000-0000-4000-8000-000000000001`; log retained before any later cleanup. No production data or secrets were used.
 - Resume from configured direct credentials and controlled signup emails, complete the pending gates, then return all evidence to Dev Lead for runtime GO/NO-GO. Never reapply `0001` to this project.
+
+## 2026-12-06 — Change of reference and implementation owner; Lot 0 Expo shell
+
+### Dev Lead decisions (Wilkam)
+- The document "RELIO — Revue fonctionnelle et plan de développement" (Claude Docs,
+  https://claude.ai/artifact/BecqGrHjzdoCK5wH41k46K) now prevails over the September documents
+  wherever they conflict. Its 39 routes, business rules and 8-lot plan are the reference.
+- Claude is now the implementation owner for all lots (replaces Codex). Grok reviews are optional.
+- Validated: manual entry in V1 (no Wave/Orange Money/bank sync); Expo + Supabase; Android first;
+  sign-in by phone or email with a verification code (supersedes "email + password, phone later";
+  an SMS provider is needed for phone codes, lot 1).
+- Android application identifier: `com.relaisit.relio`.
+- Kept from September: Supabase DEV project `relio-dev-lot02` (Paris) and applied migration `0001`,
+  which match the review document's business rules. `0001` stays immutable.
+
+### Scope completed (branch `feat/lot0-expo-shell`, based on `fix/lot0-preapply-integrity`)
+- Expo SDK 58 / React Native 0.88 / TypeScript strict app at the repository root.
+- Expo Router with the 39 routes of the plan: `(auth)` access group, `(tabs)` with a custom tab bar
+  and centre + button, stacked pages, form sheets. Every route renders a placeholder that states its
+  purpose and lot and links to the screens it opens.
+- Design tokens from the prototype (colours, Plus Jakarta Sans, Material icons); text greys darkened
+  to reach 4.5:1 contrast. Default categories and account presets. Provisional icon and splash.
+- FCFA formatting helpers (integer amounts, thin no-break space, typographic minus, masking).
+- Supabase client from `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`;
+  `null` until configured. No secret in the repository.
+- `eas.json` (preview APK, production app bundle), GitHub Actions CI (typecheck, lint, tests,
+  Android bundle).
+
+### Tests run
+- `npm run typecheck`, `npm run lint`: pass.
+- `npm test`: 50 tests pass (money formatting; route catalogue: 39 routes, each file exists,
+  links resolve, every route reachable from the splash screen).
+- `npx expo export --platform android`: Hermes bundle builds.
+- Web export checked in a 390 × 844 browser: tab bar, + button → Ajouter → Nouvelle dépense.
+
+### Not done / next
+- First Android build on a device (needs the Dev Lead's Expo account for EAS).
+- Supabase DEV URL and publishable key in `.env.local` / EAS environments.
+- Issue #3 runtime gates (psql harness, Auth JWT A/B, ACC-004 concurrency) remain open; they are
+  needed before real data flows in lots 1–2.
+- Lot 1: access and security (sign-up with code, sign-in, reset, biometrics, PIN, lock).

@@ -1,6 +1,11 @@
 # RELIO — Lot 0 Acceptance Checklist
 **Scope:** Narrow Lot 0 approved by Dev Lead on 2026-09-11.
 
+> **Note — 2026-12-06.** Lot boundaries now follow the review document ("RELIO — Revue
+> fonctionnelle et plan de développement"). Its lot 0 ends when the empty app installs on an
+> Android test phone and navigates between all 39 routes. The offline items below move to lot 2.
+> This checklist is kept as the record of the September work.
+
 ## Repository
 - [x] Private RELIO repository created
 - [x] `main` and `develop` configured
@@ -25,10 +30,10 @@
 - [ ] RLS/integrity suite passes
 
 ## Mobile foundation
-- [ ] Expo TypeScript app initialized on current stable Expo SDK
-- [ ] Expo Router configured
-- [ ] Android application identifier approved
-- [ ] Supabase public config wired
+- [x] Expo TypeScript app initialized on current stable Expo SDK
+- [x] Expo Router configured
+- [x] Android application identifier approved
+- [x] Supabase public config wired
 - [ ] EAS initialized
 - [ ] first Android development build runs on device
 
@@ -56,9 +61,9 @@
 - [ ] Android backup policy configured before preview/release
 
 ## CI
-- [ ] lint
-- [ ] TypeScript typecheck
-- [ ] unit tests
+- [x] lint
+- [x] TypeScript typecheck
+- [x] unit tests
 - [ ] GitHub Actions green
 
 ## Lot 0 GO gate

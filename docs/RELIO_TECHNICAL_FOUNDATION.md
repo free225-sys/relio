@@ -7,6 +7,12 @@
 **Secondary platform:** iOS-compatible from day one  
 **Primary currency:** XOF / FCFA
 
+> **Note — 2026-12-06 (Dev Lead).** The document "RELIO — Revue fonctionnelle et plan de
+> développement" (https://claude.ai/artifact/BecqGrHjzdoCK5wH41k46K) now prevails wherever it
+> contradicts this brief. Known differences: sign-in uses phone **or** email with a verification
+> code (section 4); the lot plan and lot boundaries follow the review document (SQLite and the
+> sync queue move to its lot 2); Claude replaces Codex as implementation owner (section 15).
+
 ## 1. Product objective
 RELIO is a personal-finance mobile application focused on fast expense capture, clear monthly visibility, budgets, accounts, recurring payments, savings goals, and useful financial insights.
 
