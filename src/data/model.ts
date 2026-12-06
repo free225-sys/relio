@@ -1,0 +1,101 @@
+/** Types du domaine, alignés sur la migration Supabase 0001. Montants : entiers en FCFA. */
+
+export type AccountType = 'cash' | 'mobile_money' | 'bank' | 'card' | 'other';
+export type TransactionKind = 'expense' | 'income' | 'transfer';
+export type CategoryKind = 'expense' | 'income';
+export type EntityType = 'accounts' | 'categories' | 'transactions';
+
+export type Account = {
+  id: string;
+  user_id: string;
+  name: string;
+  account_type: AccountType;
+  provider: string | null;
+  currency_code: string;
+  opening_balance_minor: number;
+  is_archived: number;
+  sort_order: number;
+  revision: number;
+  client_updated_at: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+};
+
+export type Category = {
+  id: string;
+  user_id: string | null;
+  name: string;
+  category_kind: CategoryKind;
+  icon_key: string;
+  is_system: number;
+  is_archived: number;
+  sort_order: number;
+  revision: number;
+  client_updated_at: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+};
+
+export type Transaction = {
+  id: string;
+  user_id: string;
+  kind: TransactionKind;
+  amount_minor: number;
+  currency_code: string;
+  source_account_id: string | null;
+  destination_account_id: string | null;
+  category_id: string | null;
+  title: string | null;
+  merchant: string | null;
+  note: string | null;
+  payment_method: string | null;
+  occurred_at: string;
+  revision: number;
+  client_updated_at: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+};
+
+/** Colonnes envoyées au serveur pour chaque table (celles que le client contrôle). */
+export const SYNC_COLUMNS: Record<EntityType, string[]> = {
+  accounts: [
+    'id', 'user_id', 'name', 'account_type', 'provider', 'currency_code', 'opening_balance_minor',
+    'is_archived', 'sort_order', 'revision', 'client_updated_at', 'deleted_at',
+  ],
+  categories: [
+    'id', 'user_id', 'name', 'category_kind', 'icon_key', 'is_system', 'is_archived', 'sort_order',
+    'revision', 'client_updated_at', 'deleted_at',
+  ],
+  transactions: [
+    'id', 'user_id', 'kind', 'amount_minor', 'currency_code', 'source_account_id', 'destination_account_id',
+    'category_id', 'title', 'merchant', 'note', 'payment_method', 'occurred_at', 'revision',
+    'client_updated_at', 'deleted_at',
+  ],
+};
+
+/** Colonnes booléennes côté serveur, stockées 0/1 en SQLite. */
+export const BOOLEAN_COLUMNS = new Set(['is_archived', 'is_system']);
+
+/** Catégories système, identiques à `supabase/seed.sql` : la saisie marche hors ligne dès l'installation. */
+export const SYSTEM_CATEGORIES: { id: string; name: string; kind: CategoryKind; icon: string; order: number }[] = [
+  { id: '10000000-0000-4000-8000-000000000001', name: 'Alimentation', kind: 'expense', icon: 'utensils', order: 10 },
+  { id: '10000000-0000-4000-8000-000000000002', name: 'Transport', kind: 'expense', icon: 'car', order: 20 },
+  { id: '10000000-0000-4000-8000-000000000003', name: 'Logement', kind: 'expense', icon: 'home', order: 30 },
+  { id: '10000000-0000-4000-8000-000000000004', name: 'Shopping', kind: 'expense', icon: 'shopping-bag', order: 40 },
+  { id: '10000000-0000-4000-8000-000000000005', name: 'Factures', kind: 'expense', icon: 'receipt', order: 50 },
+  { id: '10000000-0000-4000-8000-000000000006', name: 'Santé', kind: 'expense', icon: 'heart-pulse', order: 60 },
+  { id: '10000000-0000-4000-8000-000000000007', name: 'Éducation', kind: 'expense', icon: 'graduation-cap', order: 70 },
+  { id: '10000000-0000-4000-8000-000000000008', name: 'Divertissement', kind: 'expense', icon: 'ticket', order: 80 },
+  { id: '10000000-0000-4000-8000-000000000009', name: 'Abonnements', kind: 'expense', icon: 'repeat', order: 90 },
+  { id: '10000000-0000-4000-8000-000000000010', name: 'Voyage', kind: 'expense', icon: 'plane', order: 100 },
+  { id: '10000000-0000-4000-8000-000000000011', name: 'Autre dépense', kind: 'expense', icon: 'circle-ellipsis', order: 110 },
+  { id: '20000000-0000-4000-8000-000000000001', name: 'Salaire', kind: 'income', icon: 'briefcase-business', order: 10 },
+  { id: '20000000-0000-4000-8000-000000000002', name: 'Freelance', kind: 'income', icon: 'laptop', order: 20 },
+  { id: '20000000-0000-4000-8000-000000000003', name: 'Activité / Business', kind: 'income', icon: 'store', order: 30 },
+  { id: '20000000-0000-4000-8000-000000000004', name: 'Remboursement', kind: 'income', icon: 'rotate-ccw', order: 40 },
+  { id: '20000000-0000-4000-8000-000000000005', name: 'Cadeau', kind: 'income', icon: 'gift', order: 50 },
+  { id: '20000000-0000-4000-8000-000000000006', name: 'Autre revenu', kind: 'income', icon: 'circle-plus', order: 60 },
+];

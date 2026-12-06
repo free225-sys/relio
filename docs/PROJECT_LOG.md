@@ -319,3 +319,44 @@ DEV` unlocks first application. Do not merge PR #1 or start Lot 1.
   (6-digit code, subject includes the code). Email OTP length set from 8 to 6 digits; minimum
   password length set from 6 to 8 to match the app. "Confirm email" remains enabled.
 - EAS build `f90a9b35-8bed-4c11-9361-bd2a02117d96` (commit d2422fb, lot 1): succeeded in 15 min.
+
+## 2026-12-06 — Lot 2a: local database, sync engine, accounts
+
+- Lot 1 validated on device by the Dev Lead and merged (PR #5).
+- `expo-sqlite` local database `relio.db`, versioned with `PRAGMA user_version` (v1): accounts,
+  categories (17 system categories seeded with the server IDs), transactions, `sync_queue` as in
+  SYNC_QUEUE_CONTRACT §3. Local DB bound to the signed-in user; wiped on logout or user change (§18).
+- Repository: every mutation writes the entity and its outbox row in one exclusive transaction (§2);
+  creates at revision 1, updates/soft deletes at base+1 (§6); transfer = one row (§9); shape checks
+  mirror `transactions_shape_ck`; opening balance frozen after any movement; accounts with live
+  movements can only be archived. Balances derived (opening + in − out).
+- Sync: FIFO, single-flight drain (§12), per-entity ordering; transient errors retried with
+  exponential backoff + jitter (§11); duplicate-key / zero-row / `RELIO revision conflict` reconciled
+  by fetching the server row and comparing canonical state before acknowledging (§7, §8); otherwise
+  `blocked_conflict`; validation/permission errors → `failed_permanent`, data kept (§14).
+  Pull by `(updated_at, id)` cursor, never overwriting rows with pending local mutations (§16).
+  Triggers: login, app foreground, network back, 0.8 s after each local write.
+- Screens: Mes comptes (total, balances, sync status, add account with presets Wave / Orange Money /
+  MTN / Moov / cash / bank and opening balance), account detail (history, archive, delete).
+- Tests: 94 Jest tests, 17 of them on a real in-memory SQLite (sql.js) with a simulated server that
+  enforces the 0001 revision rules (offline retry, lost create ack, conflict, permanent failure, pull).
+- Known limit: logging out with unsent mutations loses them (warning planned in lot 5).
+
+## 2026-12-06 — Lot 2b: entry, transaction list, detail
+
+- + menu → expense / income / transfer sheets: amount keypad (integers, `000` key), category grid
+  (system categories), account chips (first account preselected, transfer excludes the source),
+  optional details (today / yesterday / other date `JJ/MM/AAAA`, merchant or label, note).
+- Transactions tab: month navigation, monthly income/expense totals (transfers excluded), search
+  (label, merchant, note, category), kind chips, advanced filters sheet (account, category),
+  grouped by day with day totals, sync status, empty states.
+- Detail: amount, type, category, accounts, date, note; edit (same form, keeps original time if the
+  day is unchanged), duplicate (dated now), delete with confirmation (soft delete, synced).
+- Tests: 97 (date helpers added). Android bundle builds.
+- Not yet: receipt photo (needs migration 0002 + storage bucket); home screen numbers (lot 3).
+
+## 2026-12-06 — Lot 2 validated on device
+
+- Dev Lead tested the lot 2 APK (build 63e2c5b0): accounts, expense, income, transfer, balances,
+  airplane-mode entry then sync, search, filters, month navigation, edit, duplicate, delete — all OK.
+- Receipt photo remains open (needs migration 0002 + private storage bucket).

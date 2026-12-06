@@ -11,12 +11,17 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
 import { resolveRedirect } from '@/auth/gate';
+import { DataProvider } from '@/data/DataProvider';
 import { colors } from '@/theme/tokens';
 
 SplashScreen.preventAutoHideAsync();
 
 /** Grande feuille de saisie, ouverte depuis le bas. */
-const sheet: NativeStackNavigationOptions = { presentation: 'formSheet', sheetAllowedDetents: [0.92], sheetCornerRadius: 24 };
+const sheet: NativeStackNavigationOptions = {
+  presentation: 'formSheet',
+  sheetAllowedDetents: [0.92],
+  sheetCornerRadius: 24,
+};
 
 /** Redirige selon la session : accès, création du PIN, verrouillage ou appli. */
 function AccessGate() {
@@ -59,23 +64,36 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <AuthProvider>
-        <StatusBar style="dark" />
-        <AccessGate />
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-          <Stack.Screen name="index" />
-          <Stack.Screen name="(auth)" />
-          <Stack.Screen name="(tabs)" />
+        <DataProvider>
+          <StatusBar style="dark" />
+          <AccessGate />
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: colors.background },
+            }}>
+            <Stack.Screen name="index" />
+            <Stack.Screen name="(auth)" />
+            <Stack.Screen name="(tabs)" />
 
-          {/* Feuilles de saisie */}
-          <Stack.Screen name="add/index" options={{ presentation: 'formSheet', sheetAllowedDetents: [0.45], sheetCornerRadius: 24 }} />
-          <Stack.Screen name="add/expense" options={sheet} />
-          <Stack.Screen name="add/income" options={sheet} />
-          <Stack.Screen name="add/transfer" options={sheet} />
-          <Stack.Screen name="transactions/filters" options={sheet} />
-          <Stack.Screen name="budgets/edit" options={sheet} />
-          <Stack.Screen name="goals/new" options={sheet} />
-          <Stack.Screen name="recurring/new" options={sheet} />
-        </Stack>
+            {/* Feuilles de saisie */}
+            <Stack.Screen
+              name="add/index"
+              options={{
+                presentation: 'formSheet',
+                sheetAllowedDetents: [0.45],
+                sheetCornerRadius: 24,
+              }}
+            />
+            <Stack.Screen name="add/expense" options={sheet} />
+            <Stack.Screen name="add/income" options={sheet} />
+            <Stack.Screen name="add/transfer" options={sheet} />
+            <Stack.Screen name="transactions/filters" options={sheet} />
+            <Stack.Screen name="budgets/edit" options={sheet} />
+            <Stack.Screen name="goals/new" options={sheet} />
+            <Stack.Screen name="recurring/new" options={sheet} />
+          </Stack>
+        </DataProvider>
       </AuthProvider>
     </SafeAreaProvider>
   );

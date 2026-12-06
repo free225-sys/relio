@@ -1,5 +1,5 @@
-import { RoutePlaceholder } from '@/components/RoutePlaceholder';
+import { TransactionForm } from '@/components/TransactionForm';
 
 export default function AddTransferScreen() {
-  return <RoutePlaceholder id="add-transfer" />;
+  return <TransactionForm kind="transfer" />;
 }

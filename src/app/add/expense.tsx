@@ -1,5 +1,5 @@
-import { RoutePlaceholder } from '@/components/RoutePlaceholder';
+import { TransactionForm } from '@/components/TransactionForm';
 
 export default function AddExpenseScreen() {
-  return <RoutePlaceholder id="add-expense" />;
+  return <TransactionForm kind="expense" />;
 }
