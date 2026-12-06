@@ -1,0 +1,29 @@
+name: APK de test Android
+
+# Deux façons de lancer un APK de test :
+# - un commit poussé dont le message contient « [apk] » ;
+# - le bouton « Run workflow » de l'onglet Actions, une fois ce fichier présent sur main.
+# Prérequis : le secret de dépôt EXPO_TOKEN (compte Expo maro225).
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[apk]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm ci
+      - name: Relier le projet Expo @maro225/relio (créé au premier lancement)
+        run: eas init --account maro225 --non-interactive --force
+      - name: Construire l'APK (profil preview)
+        run: eas build --platform android --profile preview --non-interactive --no-wait

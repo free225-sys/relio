@@ -1,0 +1,20 @@
+{
+  "project": "wppxliwjbrnrougrdmos",
+  "recorded_at": "2026-09-11T18:37:44.000372+00:00",
+  "phase": "signup",
+  "events": [
+    {
+      "case": "Auth HTTP signup A",
+      "passed": false,
+      "http_status": 400,
+      "user_id": null,
+      "session_issued": false,
+      "error": {
+        "code": 400,
+        "error_code": "email_address_invalid",
+        "msg": "Email address \"relio-issue3-a-28b4f8d02dbd@example.invalid\" is invalid",
+        "message": null
+      }
+    }
+  ]
+}

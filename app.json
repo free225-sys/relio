@@ -1,0 +1,44 @@
+{
+  "expo": {
+    "name": "RELIO",
+    "slug": "relio",
+    "version": "0.1.0",
+    "scheme": "relio",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F6F6F4",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.relaisit.relio"
+    },
+    "android": {
+      "package": "com.relaisit.relio",
+      "adaptiveIcon": {
+        "backgroundColor": "#1B5E43",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 120,
+          "backgroundColor": "#1B5E43"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

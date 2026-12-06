@@ -1,0 +1,25 @@
+{
+  "source": "Observed exec_command process results, transcribed without re-execution",
+  "processes": [
+    {
+      "command": "psql.exe --version",
+      "stdout": "psql (PostgreSQL) 17.11",
+      "exit_code": 0,
+      "database_connection": false
+    },
+    {
+      "command": "python supabase/tests/runtime_http.py signup --state <temporary-state-file> --log docs/evidence/issue-3/05-auth-http-first-attempt.json",
+      "exit_code": 1,
+      "result_file": "05-auth-http-first-attempt.json",
+      "result": "HTTP 400 email_address_invalid; no session issued"
+    },
+    {
+      "command": "python supabase/tests/runtime_http.py anon --state <temporary-state-file> --log docs/evidence/issue-3/09-anon-data-api.json",
+      "exit_code": 0,
+      "result_file": "09-anon-data-api.json",
+      "result": "Eight actual anonymous requests denied with HTTP 401 / SQLSTATE 42501"
+    }
+  ],
+  "psql_integrity_harness_exit_code": null,
+  "psql_integrity_harness_status": "NOT RUN: direct libpq service credentials pending"
+}

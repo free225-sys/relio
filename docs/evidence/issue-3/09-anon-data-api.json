@@ -1,0 +1,55 @@
+{
+  "project": "wppxliwjbrnrougrdmos",
+  "recorded_at": "2026-09-11T18:41:35.391742+00:00",
+  "phase": "anon",
+  "events": [
+    {
+      "case": "Anonymous Data API profiles",
+      "passed": true,
+      "http_status": 401,
+      "sqlstate": "42501"
+    },
+    {
+      "case": "Anonymous Data API accounts",
+      "passed": true,
+      "http_status": 401,
+      "sqlstate": "42501"
+    },
+    {
+      "case": "Anonymous Data API transactions",
+      "passed": true,
+      "http_status": 401,
+      "sqlstate": "42501"
+    },
+    {
+      "case": "Anonymous Data API budgets",
+      "passed": true,
+      "http_status": 401,
+      "sqlstate": "42501"
+    },
+    {
+      "case": "Anonymous Data API recurring_templates",
+      "passed": true,
+      "http_status": 401,
+      "sqlstate": "42501"
+    },
+    {
+      "case": "Anonymous Data API savings_goals",
+      "passed": true,
+      "http_status": 401,
+      "sqlstate": "42501"
+    },
+    {
+      "case": "Anonymous Data API goal_contributions",
+      "passed": true,
+      "http_status": 401,
+      "sqlstate": "42501"
+    },
+    {
+      "case": "Anonymous Data API notifications",
+      "passed": true,
+      "http_status": 401,
+      "sqlstate": "42501"
+    }
+  ]
+}
