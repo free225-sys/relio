@@ -354,3 +354,9 @@ DEV` unlocks first application. Do not merge PR #1 or start Lot 1.
   day is unchanged), duplicate (dated now), delete with confirmation (soft delete, synced).
 - Tests: 97 (date helpers added). Android bundle builds.
 - Not yet: receipt photo (needs migration 0002 + storage bucket); home screen numbers (lot 3).
+
+## 2026-12-06 — Lot 2 validated on device
+
+- Dev Lead tested the lot 2 APK (build 63e2c5b0): accounts, expense, income, transfer, balances,
+  airplane-mode entry then sync, search, filters, month navigation, edit, duplicate, delete — all OK.
+- Receipt photo remains open (needs migration 0002 + private storage bucket).
