@@ -405,6 +405,12 @@ DEV` unlocks first application. Do not merge PR #1 or start Lot 1.
   income vs expenses, category breakdown, cash flow and net savings, monthly tip.
 - Tests: 109. Android bundle builds.
 
+## 2026-12-07 — Lot 4 validated on device
+
+- Dev Lead tested the lot 4 APK (build db0ed7f3): goals (deposit, withdrawal, reached), recurring
+  payments (confirm, skip, pause, from a transaction), analysis periods — all OK.
+- PR #8 merged into develop.
+
 ## 2026-12-07 — Lot 5: notifications and settings
 
 - Decisions (Dev Lead, 2026-12-07): notifications are computed on the phone (no push server, no
