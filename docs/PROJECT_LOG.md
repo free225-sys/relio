@@ -243,3 +243,18 @@ DEV` unlocks first application. Do not merge PR #1 or start Lot 1.
 - Issue #3 runtime gates (psql harness, Auth JWT A/B, ACC-004 concurrency) remain open; they are
   needed before real data flows in lots 1–2.
 - Lot 1: access and security (sign-up with code, sign-in, reset, biometrics, PIN, lock).
+
+## 2026-12-06 — Supabase DEV wired into the app
+
+- `.env` now holds the public settings of `relio-dev-lot02` (URL + publishable key) and is
+  versioned: both values are public by design; data security relies on Auth + RLS. Production
+  builds will override them through the EAS `production` environment. A test fails if a secret
+  key ever appears in `.env`.
+- `checkSupabaseHealth()` calls `/auth/v1/health` with the publishable key; the splash placeholder
+  shows the result (connected / key refused / unreachable / not configured).
+- Jest: AsyncStorage mocked in `jest.setup.ts`; 55 tests pass. The Android bundle includes the
+  configuration.
+- The sandbox used for development cannot reach Supabase, so the first real connection check is
+  the first device build.
+- Added manual workflow `APK de test Android` (EAS preview build). Needs repository secret
+  `EXPO_TOKEN` from the Dev Lead's Expo account.

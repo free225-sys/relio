@@ -40,6 +40,4 @@ yarn-error.*
 /ios
 /android
 
-# variables locales
-.env
 dist-web/

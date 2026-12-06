@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/components/AppText';
 import { BrandMark } from '@/components/BrandMark';
 import { Icon } from '@/components/Icon';
+import { SupabaseStatus } from '@/components/SupabaseStatus';
 import { GROUP_LABELS, STATUS_LABELS, getRoute, type RouteLink } from '@/navigation/routes';
 import { colors, minTouch, radius, spacing } from '@/theme/tokens';
 
@@ -61,6 +62,8 @@ export function RoutePlaceholder({ id }: { id: string }) {
           Route {route.path}
         </AppText>
       </View>
+
+      {route.id === 'splash' && <SupabaseStatus />}
 
       {route.links.length > 0 && (
         <View style={styles.card}>
