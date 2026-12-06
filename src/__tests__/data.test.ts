@@ -21,6 +21,9 @@ import {
   updateTransaction,
 } from '@/data/repo';
 import { budgetOverview, copyPreviousBudgets, deleteBudget, monthInsight, saveBudget, spendingTrend } from '@/data/budgets';
+import { analyse, lastMonths, periodRange, series } from '@/data/analytics';
+import { addContribution, createGoal, deleteContribution, getGoal, listContributions, listGoals, monthlyEffort } from '@/data/goals';
+import { confirmDue, createRecurring, dueRecurring, listRecurring, monthlyTotals, nextDue, skipDue } from '@/data/recurring';
 import { backoffMs, drainQueue, pullChanges, sameCanonical, type RemoteApi, type RemoteError } from '@/data/sync';
 
 const ALIMENTATION = '10000000-0000-4000-8000-000000000001';
@@ -176,7 +179,7 @@ describe('écritures et soldes', () => {
 
 /** Serveur simulé : mêmes règles que la migration 0001 (révision +1, clé unique). */
 function fakeServer(opts: { failNext?: RemoteError; loseAckOnce?: boolean } = {}) {
-  const tables: Record<string, Map<string, Record<string, unknown>>> = { accounts: new Map(), categories: new Map(), transactions: new Map(), budgets: new Map() };
+  const tables: Record<string, Map<string, Record<string, unknown>>> = { accounts: new Map(), categories: new Map(), transactions: new Map(), budgets: new Map(), savings_goals: new Map(), goal_contributions: new Map(), recurring_templates: new Map() };
   let clock = 0;
   let failNext = opts.failNext;
   let loseAck = opts.loseAckOnce ?? false;
@@ -390,5 +393,123 @@ describe('budgets et accueil', () => {
     const phone = await freshDb();
     await pullChanges(phone, api);
     expect((await budgetOverview(phone, 2026, 11)).lines[0]).toMatchObject({ limit: 10000, threshold: 75 });
+  });
+});
+
+describe('objectifs d’épargne', () => {
+  it('suit versements et retraits sans toucher aux soldes', async () => {
+    const db = await freshDb();
+    const wave = await createAccount(db, USER, { name: 'Wave', account_type: 'mobile_money', opening_balance_minor: 100000 }, id);
+    const moto = await createGoal(db, USER, { name: 'Moto', target: 600000, targetDate: '2027-06-30', alreadySaved: 100000 }, id);
+    await addContribution(db, USER, moto.id, { amount: 50000 }, id);
+    await addContribution(db, USER, moto.id, { amount: -20000, note: 'Réparation' }, id);
+    const g = await getGoal(db, moto.id, new Date(2026, 11, 6));
+    expect(g).toMatchObject({ saved: 130000, remaining: 470000, pct: 22, reached: false });
+    expect(g!.monthly).toBe(78400); // 470 000 sur 6 mois, arrondi à la centaine
+    expect(await listContributions(db, moto.id)).toHaveLength(3);
+    expect((await listAccounts(db)).find((a) => a.id === wave.id)!.balance_minor).toBe(100000);
+    await expect(addContribution(db, USER, moto.id, { amount: -200000 }, id)).rejects.toBeInstanceOf(DomainError);
+  });
+
+  it('marque l’objectif atteint et protège l’épargne', async () => {
+    const db = await freshDb();
+    const g = await createGoal(db, USER, { name: 'Fonds d’urgence', target: 50000 }, id);
+    const c = await addContribution(db, USER, g.id, { amount: 50000 }, id);
+    await addContribution(db, USER, g.id, { amount: -10000 }, id);
+    await expect(deleteContribution(db, c.id, id)).rejects.toBeInstanceOf(DomainError);
+    await addContribution(db, USER, g.id, { amount: 10000 }, id);
+    expect((await listGoals(db))[0]).toMatchObject({ reached: true, monthly: null });
+    expect(monthlyEffort(100000, null)).toBeNull();
+  });
+
+  it('synchronise objectif et retraits (montant négatif accepté par 0002)', async () => {
+    const db = await freshDb();
+    const { api, tables } = fakeServer();
+    const g = await createGoal(db, USER, { name: 'Moto', target: 600000, alreadySaved: 30000 }, id);
+    await addContribution(db, USER, g.id, { amount: -5000 }, id);
+    expect(await drainQueue(db, api)).toEqual({ sent: 3, retried: 0, conflicts: 0, failed: 0 });
+    expect([...tables.goal_contributions!.values()].map((c) => c.amount_minor).sort()).toEqual([-5000, 30000]);
+    const phone = await freshDb();
+    await pullChanges(phone, api);
+    expect((await listGoals(phone))[0]).toMatchObject({ name: 'Moto', saved: 25000 });
+  });
+});
+
+describe('paiements récurrents', () => {
+  it('calcule l’échéance suivante en gardant le jour', () => {
+    expect(new Date(nextDue(new Date(2026, 0, 15, 9).toISOString(), 'monthly')).getDate()).toBe(15);
+    const feb = new Date(nextDue(new Date(2026, 0, 31, 9).toISOString(), 'monthly'));
+    expect([feb.getMonth(), feb.getDate()]).toEqual([1, 28]);
+    expect(new Date(nextDue(new Date(2026, 11, 6, 9).toISOString(), 'weekly')).getDate()).toBe(13);
+    expect(new Date(nextDue(new Date(2026, 11, 6, 9).toISOString(), 'yearly')).getFullYear()).toBe(2027);
+  });
+
+  it('propose l’échéance et ne crée la transaction qu’à la confirmation', async () => {
+    const db = await freshDb();
+    const wave = await createAccount(db, USER, { name: 'Wave', account_type: 'mobile_money', opening_balance_minor: 300000 }, id);
+    const LOGEMENT = '10000000-0000-4000-8000-000000000003';
+    const loyer = await createRecurring(
+      db, USER,
+      { kind: 'expense', amount: 150000, accountId: wave.id, categoryId: LOGEMENT, title: 'Loyer', frequency: 'monthly', firstDue: new Date(2026, 11, 5, 9).toISOString() },
+      id,
+    );
+    await createRecurring(
+      db, USER,
+      { kind: 'expense', amount: 6000, accountId: wave.id, categoryId: LOGEMENT, title: 'Ménage', frequency: 'weekly', firstDue: new Date(2026, 11, 20, 9).toISOString() },
+      id,
+    );
+    const now = new Date(2026, 11, 6, 12);
+    expect((await dueRecurring(db, now)).map((r) => r.title)).toEqual(['Loyer']);
+    expect(await listTransactions(db)).toHaveLength(0); // rien de créé seul
+    expect(monthlyTotals(await listRecurring(db))).toEqual({ expense: 176000, income: 0 });
+
+    const t = await confirmDue(db, loyer.id, id, 140000);
+    expect(t).toMatchObject({ kind: 'expense', amount_minor: 140000, source_account_id: wave.id, merchant: 'Loyer' });
+    expect(await totalBalance(db)).toBe(160000);
+    expect(await dueRecurring(db, now)).toHaveLength(0);
+    const next = (await listRecurring(db)).find((r) => r.id === loyer.id)!;
+    expect(new Date(next.next_due_at).getMonth()).toBe(0);
+    await skipDue(db, loyer.id, id);
+    expect(new Date((await listRecurring(db)).find((r) => r.id === loyer.id)!.next_due_at).getMonth()).toBe(1);
+    await expect(
+      createRecurring(db, USER, { kind: 'income', amount: 1, accountId: wave.id, categoryId: LOGEMENT, title: 'X', frequency: 'monthly', firstDue: now.toISOString() }, id),
+    ).rejects.toBeInstanceOf(DomainError);
+  });
+});
+
+describe('analyse', () => {
+  const at = (y: number, m: number, d: number) => new Date(y, m, d, 12).toISOString();
+
+  it('calcule indicateurs, comparaison, répartition et séries', async () => {
+    const db = await freshDb();
+    const wave = await createAccount(db, USER, { name: 'Wave', account_type: 'mobile_money', opening_balance_minor: 0 }, id);
+    const add = (kind: 'expense' | 'income', amount: number, cat: string, when: string) =>
+      createTransaction(db, USER, { kind, amount_minor: amount, category_id: cat, source_account_id: kind === 'expense' ? wave.id : null, destination_account_id: kind === 'income' ? wave.id : null, occurred_at: when }, id);
+    await add('income', 400000, SALAIRE, at(2026, 11, 1));
+    await add('expense', 30000, ALIMENTATION, at(2026, 11, 2));
+    await add('expense', 70000, TRANSPORT, at(2026, 11, 5));
+    await add('expense', 50000, ALIMENTATION, at(2026, 10, 20)); // dans les 30 jours précédents
+    const now = new Date(2026, 11, 6, 18);
+
+    const a = await analyse(db, '7j', now);
+    expect(a).toMatchObject({ spent: 100000, income: 400000, net: 300000, savingsRate: 75, avgPerDay: 14286 });
+    expect(a.topCategory).toMatchObject({ name: 'Transport', pct: 70 });
+    expect(a.biggest).toMatchObject({ amount_minor: 70000 });
+
+    const m = await analyse(db, '30j', now);
+    expect(m.spent).toBe(150000);
+    expect(periodRange('3m', now).from.getMonth()).toBe(9);
+    expect(await series(db, '7j', now)).toHaveLength(7);
+    expect((await series(db, '6m', now)).map((b) => b.label)).toEqual(['juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.']);
+    expect((await lastMonths(db, 4, now)).at(-1)).toEqual({ label: 'déc.', expense: 100000, income: 400000 });
+  });
+
+  it('compare à la période précédente de même longueur', async () => {
+    const db = await freshDb();
+    const wave = await createAccount(db, USER, { name: 'Wave', account_type: 'mobile_money', opening_balance_minor: 0 }, id);
+    const spend = (amount: number, when: string) => createTransaction(db, USER, { kind: 'expense', amount_minor: amount, category_id: ALIMENTATION, source_account_id: wave.id, occurred_at: when }, id);
+    await spend(20000, at(2026, 10, 25)); // 7 jours précédents : 23 nov.–29 nov.
+    await spend(18000, at(2026, 11, 3));
+    expect((await analyse(db, '7j', new Date(2026, 11, 6, 18))).changePct).toBe(-10);
   });
 });

@@ -1,9 +1,10 @@
-/** Types du domaine, alignés sur la migration Supabase 0001. Montants : entiers en FCFA. */
+/** Types du domaine, alignés sur les migrations Supabase 0001 et 0002. Montants : entiers en FCFA. */
 
 export type AccountType = 'cash' | 'mobile_money' | 'bank' | 'card' | 'other';
 export type TransactionKind = 'expense' | 'income' | 'transfer';
 export type CategoryKind = 'expense' | 'income';
-export type EntityType = 'accounts' | 'categories' | 'transactions' | 'budgets';
+export type EntityType = 'accounts' | 'categories' | 'transactions' | 'budgets' | 'savings_goals' | 'goal_contributions' | 'recurring_templates';
+export type Frequency = 'weekly' | 'monthly' | 'yearly';
 
 export type Account = {
   id: string;
@@ -76,6 +77,60 @@ export type Budget = {
   deleted_at: string | null;
 };
 
+export type SavingsGoal = {
+  id: string;
+  user_id: string;
+  name: string;
+  target_minor: number;
+  currency_code: string;
+  /** Date cible « AAAA-MM-JJ », facultative. */
+  target_date: string | null;
+  icon_key: string | null;
+  /** Inutilisé en V1 : un versement est un simple suivi (décision du 2026-12-06). */
+  linked_account_id: string | null;
+  is_completed: number;
+  revision: number;
+  client_updated_at: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+};
+
+export type GoalContribution = {
+  id: string;
+  user_id: string;
+  goal_id: string;
+  /** Positif : versement ; négatif : retrait (migration 0002). */
+  amount_minor: number;
+  contributed_at: string;
+  note: string | null;
+  linked_transaction_id: string | null;
+  revision: number;
+  client_updated_at: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+};
+
+export type RecurringTemplate = {
+  id: string;
+  user_id: string;
+  kind: 'expense' | 'income';
+  amount_minor: number;
+  currency_code: string;
+  account_id: string;
+  category_id: string;
+  title: string;
+  frequency: Frequency;
+  next_due_at: string;
+  is_active: number;
+  revision: number;
+  client_updated_at: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+};
+
 /** Colonnes envoyées au serveur pour chaque table (celles que le client contrôle). */
 export const SYNC_COLUMNS: Record<EntityType, string[]> = {
   accounts: [
@@ -95,13 +150,25 @@ export const SYNC_COLUMNS: Record<EntityType, string[]> = {
     'id', 'user_id', 'category_id', 'month_start', 'limit_minor', 'currency_code', 'alert_thresholds', 'revision',
     'client_updated_at', 'deleted_at',
   ],
+  savings_goals: [
+    'id', 'user_id', 'name', 'target_minor', 'currency_code', 'target_date', 'icon_key', 'linked_account_id', 'is_completed',
+    'revision', 'client_updated_at', 'deleted_at',
+  ],
+  goal_contributions: [
+    'id', 'user_id', 'goal_id', 'amount_minor', 'contributed_at', 'note', 'linked_transaction_id', 'revision',
+    'client_updated_at', 'deleted_at',
+  ],
+  recurring_templates: [
+    'id', 'user_id', 'kind', 'amount_minor', 'currency_code', 'account_id', 'category_id', 'title', 'frequency', 'next_due_at',
+    'is_active', 'revision', 'client_updated_at', 'deleted_at',
+  ],
 };
 
 /** Colonnes tableau côté serveur, stockées en JSON en SQLite. */
 export const ARRAY_COLUMNS = new Set(['alert_thresholds']);
 
 /** Colonnes booléennes côté serveur, stockées 0/1 en SQLite. */
-export const BOOLEAN_COLUMNS = new Set(['is_archived', 'is_system']);
+export const BOOLEAN_COLUMNS = new Set(['is_archived', 'is_system', 'is_completed', 'is_active']);
 
 /** Catégories système, identiques à `supabase/seed.sql` : la saisie marche hors ligne dès l'installation. */
 export const SYSTEM_CATEGORIES: { id: string; name: string; kind: CategoryKind; icon: string; order: number }[] = [
