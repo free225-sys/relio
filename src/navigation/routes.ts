@@ -119,6 +119,10 @@ export const ROUTES: RouteSpec[] = [
     links: [
       { href: '/notifications', label: 'Notifications' },
       { href: '/analytics', label: 'Voir l’analyse' },
+      { href: '/budgets', label: 'Gérer le budget' },
+      { href: '/budgets/edit', label: 'Créer un budget' },
+      { href: '/accounts', label: 'Ajouter un compte' },
+      { href: '/transactions', label: 'Tout voir' },
       { href: '/transactions/demo', label: 'Une transaction récente' },
     ],
   },

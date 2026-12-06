@@ -7,6 +7,7 @@ import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Banner, TextField } from '@/components/form';
 import { Icon } from '@/components/Icon';
+import { Keypad } from '@/components/Keypad';
 import { useData, useQuery } from '@/data/DataProvider';
 import type { TransactionKind } from '@/data/model';
 import {
@@ -72,12 +73,6 @@ export function TransactionForm({ kind, existing }: { kind: TransactionKind; exi
     value > 0 &&
     occurredAt !== null &&
     (kind === 'transfer' ? !!sourceId && !!destId && sourceId !== destId : !!categoryId && (kind === 'expense' ? !!sourceId : !!destId));
-
-  const press = (k: string) => {
-    if (k === 'del') return setAmount(amount.slice(0, -1));
-    if (k === '000') return setAmount(amount ? (amount + '000').slice(0, 11) : '');
-    setAmount((amount + k).replace(/^0+/, '').slice(0, 11));
-  };
 
   const save = async () => {
     if (!db || !userId || !ready || !occurredAt) return;
@@ -212,18 +207,7 @@ export function TransactionForm({ kind, existing }: { kind: TransactionKind; exi
         )}
       </ScrollView>
 
-      <View style={styles.pad}>
-        {['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0', 'del'].map((k) => (
-          <Pressable
-            key={k}
-            accessibilityRole="button"
-            accessibilityLabel={k === 'del' ? 'Effacer' : k}
-            onPress={() => press(k)}
-            style={({ pressed }) => [styles.key, pressed && { backgroundColor: colors.track }]}>
-            {k === 'del' ? <Icon name="backspace" size={22} /> : <AppText style={styles.keyText}>{k}</AppText>}
-          </Pressable>
-        ))}
-      </View>
+      <Keypad value={amount} onChange={setAmount} />
       <Button label={busy ? 'Enregistrement…' : TITLES[kind].save} disabled={!ready} loading={busy} onPress={save} style={styles.save} />
     </View>
   );
@@ -300,8 +284,5 @@ const styles = StyleSheet.create({
   chipDark: { backgroundColor: colors.text, borderColor: colors.text },
   accountChip: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   moreToggle: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44, marginBottom: 6 },
-  pad: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: spacing.lg, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 6 },
-  key: { width: '33.33%', height: 52, alignItems: 'center', justifyContent: 'center', borderRadius: 14 },
-  keyText: { fontFamily: fonts.semibold, fontSize: 22, color: colors.text },
   save: { marginHorizontal: spacing.xl, marginTop: 8 },
 });

@@ -360,3 +360,20 @@ DEV` unlocks first application. Do not merge PR #1 or start Lot 1.
 - Dev Lead tested the lot 2 APK (build 63e2c5b0): accounts, expense, income, transfer, balances,
   airplane-mode entry then sync, search, filters, month navigation, edit, duplicate, delete — all OK.
 - Receipt photo remains open (needs migration 0002 + private storage bucket).
+
+## 2026-12-06 — Lot 3: home and budgets
+
+- Local schema v2: `budgets` table (category null = global cap, `month_start` `AAAA-MM-01`,
+  `alert_thresholds` stored as JSON text locally and sent as an array to `smallint[]`). Budgets go
+  through the same outbox, revision +1 and pull cursor as accounts and transactions.
+- Rules: calendar month; spent = live expenses of the category (transfers and deleted excluded);
+  global = explicit cap if set, otherwise the sum of category budgets; status ok / attention
+  (alert threshold reached) / dépassé (≥ 100 %); comparison with last month at the same date.
+- Home: available (sum of account balances), month income/expenses, hide amounts (stored on the
+  device), spending vs last month, monthly budget, top 4 categories, computed tip, 5 recent
+  transactions, first-account prompt. Month shared with Transactions and Budgets.
+- Budgets tab: global card, alert banner, category rows with status chips, empty state, copy last
+  month's budgets. Editor sheet: category (or global), limit keypad, alert threshold 50/75/90/100,
+  delete.
+- Tests: 102 (5 budget tests incl. sync with array payload). Android bundle builds.
+- Not in this lot: push notifications for alerts (notifications lot), charts in Analyse (lot 6).

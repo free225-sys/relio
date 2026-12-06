@@ -1,5 +1,5 @@
 import { nowIso, type Db } from '@/data/db';
-import { BOOLEAN_COLUMNS, SYNC_COLUMNS, type EntityType } from '@/data/model';
+import { ARRAY_COLUMNS, BOOLEAN_COLUMNS, SYNC_COLUMNS, type EntityType } from '@/data/model';
 import { canonicalPayload } from '@/data/repo';
 
 /**
@@ -53,6 +53,7 @@ export function backoffMs(attempts: number, random: () => number = Math.random):
 function norm(col: string, v: unknown): unknown {
   if (v === undefined || v === null) return null;
   if (BOOLEAN_COLUMNS.has(col)) return Boolean(v);
+  if (ARRAY_COLUMNS.has(col)) return typeof v === 'string' ? JSON.parse(v) : v;
   if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(v)) {
     const t = Date.parse(v);
     return Number.isNaN(t) ? v : new Date(t).toISOString();
@@ -206,14 +207,20 @@ async function drain(db: Db, api: RemoteApi, now: () => number): Promise<DrainRe
   return report;
 }
 
-const PULL_TABLES: EntityType[] = ['categories', 'accounts', 'transactions'];
+const PULL_TABLES: EntityType[] = ['categories', 'accounts', 'transactions', 'budgets'];
 const PULL_PAGE = 500;
 
 function toLocal(entity: EntityType, row: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const col of [...SYNC_COLUMNS[entity], 'created_at', 'updated_at']) {
     const v = row[col] ?? null;
-    out[col] = BOOLEAN_COLUMNS.has(col) ? (v ? 1 : 0) : typeof v === 'string' && /^-?\d+$/.test(v) && col.endsWith('_minor') ? Number(v) : v;
+    out[col] = BOOLEAN_COLUMNS.has(col)
+      ? v
+        ? 1
+        : 0
+      : ARRAY_COLUMNS.has(col) && Array.isArray(v)
+        ? JSON.stringify(v)
+        : typeof v === 'string' && /^-?\d+$/.test(v) && col.endsWith('_minor') ? Number(v) : v;
   }
   return out;
 }
