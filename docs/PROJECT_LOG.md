@@ -377,3 +377,24 @@ DEV` unlocks first application. Do not merge PR #1 or start Lot 1.
   delete.
 - Tests: 102 (5 budget tests incl. sync with array payload). Android bundle builds.
 - Not in this lot: push notifications for alerts (notifications lot), charts in Analyse (lot 6).
+
+## 2026-12-06 — Lot 4: analysis, savings goals, recurring payments
+
+- Decisions (Dev Lead, 2026-12-06): a goal contribution is a simple record (no account movement);
+  a recurring payment never creates a transaction by itself — it is proposed at its due date and
+  confirmed (amount adjustable) or skipped.
+- Supabase migration `0002_goal_withdrawals.sql`: `goal_contributions.amount_minor <> 0`
+  (negative = withdrawal), withdrawals cannot link a transfer. Applied on relio-dev-lot02.
+- Local schema v3: `savings_goals`, `goal_contributions`, `recurring_templates`, same outbox and
+  pull cursor as the other entities.
+- Goals: list with total saved, detail (deposit, withdrawal capped at the saved amount, history
+  with long-press delete, mark as reached, edit, delete), form with icon, target, already saved,
+  optional target date and suggested monthly effort.
+- Recurring: monthly equivalent total, due payments to confirm (also on Home), list, form
+  (expense/income, label, amount, frequency weekly/monthly/yearly, next due date, category,
+  account, pause, delete), "Rendre récurrent" from a transaction.
+  Known limit: a 31st falls back to the last day of short months and stays there.
+- Analysis: periods 7 d / 30 d / 3 m / 6 m / 1 y, total, daily average, top category, biggest
+  expense, trend bars with comparison to the previous period of the same length, last 4 months
+  income vs expenses, category breakdown, cash flow and net savings, monthly tip.
+- Tests: 109. Android bundle builds.

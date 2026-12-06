@@ -88,6 +88,13 @@ export default function TransactionDetailScreen() {
         />
         <Button label="Dupliquer" variant="secondary" style={styles.half} onPress={duplicate} />
       </View>
+      {t.kind !== 'transfer' && (
+        <Button
+          label="Rendre récurrent"
+          variant="ghost"
+          onPress={() => router.push({ pathname: '/recurring/new', params: { from: t.id } })}
+        />
+      )}
       <Button label="Supprimer la transaction" variant="danger" onPress={remove} />
     </Page>
   );
