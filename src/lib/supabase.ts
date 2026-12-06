@@ -1,6 +1,7 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { Platform } from 'react-native';
+
+import { secureStorage } from '@/lib/secureStorage';
 
 /**
  * Client Supabase. L'URL et la clé publique viennent des variables d'environnement :
@@ -21,8 +22,9 @@ export const supabaseProjectRef = supabaseUrl.match(/^https:\/\/([a-z0-9]+)\.sup
 export const supabase: SupabaseClient | null = isSupabaseConfigured
   ? createClient(supabaseUrl, publishableKey, {
       auth: {
+        // Session dans le stockage chiffré du système (jamais en clair).
         // Sur le web pendant le rendu serveur, il n'y a pas de stockage.
-        storage: Platform.OS === 'web' && typeof window === 'undefined' ? undefined : AsyncStorage,
+        storage: Platform.OS === 'web' && typeof window === 'undefined' ? undefined : secureStorage,
         autoRefreshToken: true,
         persistSession: true,
         detectSessionInUrl: false,

@@ -273,3 +273,34 @@ DEV` unlocks first application. Do not merge PR #1 or start Lot 1.
   (`docs/evidence/lot0/android-splash-supabase-ok.jpg`). First real connection to Supabase DEV
   confirmed from a device.
 - Remaining for Lot 0 sign-off: Dev Lead walk-through of the navigation, then merge PR #4.
+
+## 2026-12-06 — Lot 1 (access and security), first implementation
+
+### Decisions (Dev Lead)
+- V1 sign-in by email only: password + 6-digit verification code. Phone sign-in deferred until an
+  SMS provider is chosen.
+
+### Scope
+- `AuthProvider`: Supabase session, onboarding flag, PIN, biometrics, auto-lock 30 s after
+  background, Supabase auto-refresh paused in background.
+- Pure access rule `resolveRedirect` (onboarding/login → PIN creation → lock → app; password
+  reset kept on its screen) applied by the root layout.
+- Screens: splash, onboarding (3 slides), login, register, email code verification (+ resend),
+  forgot password, code sent, reset password (code + new password), PIN creation and optional
+  biometrics, lock screen (PIN pad, biometrics, 5 failures → 5 min block, "use my password").
+- Session stored with an `expo-secure-store` chunked adapter (no plaintext AsyncStorage, per
+  SECURE_STORAGE_STRATEGY §3). PIN stored only as salted, iterated SHA-256. Logout clears session,
+  PIN, attempts and biometric flag even offline (§8). `android.allowBackup = false` (§7).
+- Profile placeholder "Se déconnecter" now signs out.
+
+### Tests
+- 77 Jest tests pass (validation, French error mapping, PIN hashing and lockout, access rule,
+  chunked secure storage). Typecheck and lint pass. Web render of access screens checked.
+
+### Needed from Supabase dashboard (Dev Lead session)
+- Email templates "Confirm signup" and "Reset password" must include `{{ .Token }}` (6-digit code).
+- Built-in email service: only sends to project team addresses, a few emails per hour. A custom
+  SMTP is required before real users (open question: Relais IT SMTP).
+
+### Next
+- Device test on APK; then Issue #3 Auth/RLS A/B isolation checks with two real accounts.
