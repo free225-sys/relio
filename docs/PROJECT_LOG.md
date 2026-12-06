@@ -258,3 +258,15 @@ DEV` unlocks first application. Do not merge PR #1 or start Lot 1.
   the first device build.
 - Added manual workflow `APK de test Android` (EAS preview build). Needs repository secret
   `EXPO_TOKEN` from the Dev Lead's Expo account.
+
+## 2026-12-06 — First Android test build
+
+- Expo account `maro225`, project `@maro225/relio`; repository secret `EXPO_TOKEN` (token
+  `github-actions-relio`) set by the Dev Lead's session.
+- Workflow `APK de test Android` triggered by commit e500098 (`[apk]` marker); `eas init` linked
+  the project, EAS generated the Android keystore.
+- EAS build `ea841bd5-9c1d-4a86-b79b-e79cb539f3d7`: **succeeded**, preview profile, version
+  0.1.0 (1), SDK 58, build time ≈ 20 min, artifact available 13 days.
+- Install link: https://expo.dev/accounts/maro225/projects/relio/builds/ea841bd5-9c1d-4a86-b79b-e79cb539f3d7
+- Pending: install on the Dev Lead's Android phone and confirm the splash screen reports
+  Supabase as connected; then Lot 0 can be closed.
