@@ -12,6 +12,7 @@ import { MonthSwitcher } from '@/components/MonthSwitcher';
 import { SyncBadge } from '@/components/page';
 import { budgetOverview, monthBounds, monthInsight, spendingByCategory, spendingTrend } from '@/data/budgets';
 import { useQuery } from '@/data/DataProvider';
+import { unreadCount } from '@/data/notify';
 import { dueRecurring } from '@/data/recurring';
 import { listAccounts, listTransactions, periodTotals, type TransactionRow } from '@/data/repo';
 import { formatAmount, formatSigned, HIDDEN_AMOUNT } from '@/lib/format';
@@ -37,6 +38,7 @@ export default function HomeScreen() {
   const { data: insight } = useQuery((d) => monthInsight(d, year, month), [year, month]);
   const { data: recent } = useQuery((d) => listTransactions(d, { limit: 5 }));
   const { data: due } = useQuery((d) => dueRecurring(d));
+  const { data: unread } = useQuery((d) => unreadCount(d));
 
   const money = (v: number) => (hidden ? HIDDEN_AMOUNT : formatAmount(v));
   const available = (accounts ?? []).reduce((s, a) => s + a.balance_minor, 0);
@@ -59,8 +61,13 @@ export default function HomeScreen() {
             {firstName ?? 'Bienvenue'}
           </AppText>
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel="Notifications" onPress={() => router.push('/notifications')} style={styles.squareBtn}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={unread ? `Notifications, ${unread} non lue${unread > 1 ? 's' : ''}` : 'Notifications'}
+          onPress={() => router.push('/notifications')}
+          style={styles.squareBtn}>
           <Icon name="notifications-none" />
+          {!!unread && <View style={styles.bellDot} />}
         </Pressable>
       </View>
 
@@ -295,6 +302,7 @@ const styles = StyleSheet.create({
   hello: { flex: 1, gap: 2 },
   name: { fontFamily: fonts.bold, fontSize: 19, letterSpacing: -0.4, color: colors.text },
   squareBtn: { width: 44, height: 44, borderRadius: radius.md, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  bellDot: { position: 'absolute', top: 10, right: 11, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.danger, borderWidth: 1.5, borderColor: colors.surface },
   hero: { borderRadius: radius.xl, padding: 20, backgroundColor: colors.primaryDark, overflow: 'hidden' },
   heroGlow: { position: 'absolute', top: -58, right: -38, width: 168, height: 168, borderRadius: 84, backgroundColor: 'rgba(201,226,101,0.10)' },
   heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
