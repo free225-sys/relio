@@ -378,6 +378,12 @@ DEV` unlocks first application. Do not merge PR #1 or start Lot 1.
 - Tests: 102 (5 budget tests incl. sync with array payload). Android bundle builds.
 - Not in this lot: push notifications for alerts (notifications lot), charts in Analyse (lot 6).
 
+## 2026-12-06 — Lot 3 validated on device
+
+- Dev Lead tested the lot 3 APK (build 11ab39ba): home figures, hide amounts, month switching,
+  category budgets and thresholds, global budget, edit/delete, copy last month, offline — all OK.
+- PR #7 merged into develop.
+
 ## 2026-12-06 — Lot 4: analysis, savings goals, recurring payments
 
 - Decisions (Dev Lead, 2026-12-06): a goal contribution is a simple record (no account movement);
