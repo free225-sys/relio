@@ -1,17 +1,16 @@
 name: APK de test Android
 
 # Deux façons de lancer un APK de test :
-# - pousser une étiquette « apk-… » sur le commit voulu (git tag apk-lot0-1 && git push origin apk-lot0-1) ;
+# - un commit poussé dont le message contient « [apk] » ;
 # - le bouton « Run workflow » de l'onglet Actions, une fois ce fichier présent sur main.
 # Prérequis : le secret de dépôt EXPO_TOKEN (compte Expo maro225).
 on:
   workflow_dispatch:
   push:
-    tags:
-      - 'apk-*'
 
 jobs:
   build:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[apk]')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
