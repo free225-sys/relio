@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
+import { SkeletonList } from '@/components/StatusLayers';
 import { Bar } from '@/components/Bar';
 import { Button } from '@/components/Button';
 import { Banner, TextField } from '@/components/form';
@@ -36,7 +37,12 @@ export default function GoalDetailScreen() {
       </Page>
     );
   }
-  if (!g) return <Page title="Objectif">{null}</Page>;
+  if (!g)
+    return (
+      <Page title="Objectif">
+        <SkeletonList count={3} height={120} />
+      </Page>
+    );
 
   const s = goalStyle(g.icon_key);
   const amount = parseAmountInput(amountText);

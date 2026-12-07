@@ -4,6 +4,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
+import { SkeletonList } from '@/components/StatusLayers';
 import { Button } from '@/components/Button';
 import { Banner, TextField } from '@/components/form';
 import { Icon } from '@/components/Icon';
@@ -29,6 +30,7 @@ export default function AccountsScreen() {
         <AppText style={styles.total}>{formatMoney(total)}</AppText>
       </Card>
       <SyncBadge />
+      {!accounts && <SkeletonList count={3} height={60} />}
       {accounts && accounts.length === 0 && (
         <Banner tone="info" text="Ajoutez vos comptes (Wave, espèces, banque…) avec leur solde actuel pour commencer." />
       )}

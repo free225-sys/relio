@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
+import { SkeletonList } from '@/components/StatusLayers';
 import { Bar, STATUS_LABEL, statusColor } from '@/components/Bar';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
@@ -55,6 +56,7 @@ export default function BudgetsScreen() {
         <MonthSwitcher />
       </View>
 
+      {!o && <SkeletonList count={3} height={96} />}
       {g && (
         <Pressable accessibilityRole="button" accessibilityHint="Modifier le budget global" onPress={() => openEditor(year, month, null)} style={styles.hero}>
           <View style={styles.heroHead}>

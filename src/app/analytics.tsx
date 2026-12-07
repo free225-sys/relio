@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
+import { SkeletonList } from '@/components/StatusLayers';
 import { Bar } from '@/components/Bar';
 import { Chip } from '@/components/Chip';
 import { Icon, type IconName } from '@/components/Icon';
@@ -33,6 +34,7 @@ export default function AnalyticsScreen() {
         ))}
       </View>
 
+      {!a && <SkeletonList count={3} height={120} />}
       <View style={styles.grid}>
         <Tile label="Total dépensé" value={formatAmount(a?.spent ?? 0)} />
         <Tile label="Moyenne / jour" value={formatAmount(a?.avgPerDay ?? 0)} />

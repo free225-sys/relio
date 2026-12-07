@@ -10,6 +10,7 @@ import { supabaseRemote } from '@/data/remote';
 import { ensureLocalUser, pendingCount, wipeUserData, type NewId } from '@/data/repo';
 import { drainQueue, pullChanges } from '@/data/sync';
 import { supabase } from '@/lib/supabase';
+import { clearDataError, reportDataError } from '@/state/errors';
 
 type SyncState = { pending: number; blocked: number; syncing: boolean; online: boolean; lastError: string | null };
 
@@ -101,6 +102,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   }, [db, userId, syncNow]);
 
   const changed = useCallback(() => {
+    clearDataError();
     setVersion((v) => v + 1);
     if (db) refreshCounts(db);
     if (timer.current) clearTimeout(timer.current);
@@ -120,24 +122,36 @@ export function useData(): DataContextValue {
   return ctx;
 }
 
-/** Charge une donnée locale et la relit à chaque changement. */
-export function useQuery<T>(load: (db: Db) => Promise<T>, deps: unknown[] = []): { data: T | null; loading: boolean } {
+/**
+ * Charge une donnée locale et la relit à chaque changement. Une lecture qui échoue
+ * garde la dernière valeur, et le bandeau commun propose « Réessayer ».
+ */
+export function useQuery<T>(load: (db: Db) => Promise<T>, deps: unknown[] = []): { data: T | null; loading: boolean; error: boolean } {
   const { db, version } = useData();
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   useEffect(() => {
     if (!db) return;
     let active = true;
-    load(db).then((d) => {
-      if (active) {
+    load(db).then(
+      (d) => {
+        if (!active) return;
         setData(d);
         setLoading(false);
-      }
-    });
+        setError(false);
+      },
+      (e: unknown) => {
+        if (!active) return;
+        setLoading(false);
+        setError(true);
+        reportDataError(e);
+      },
+    );
     return () => {
       active = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [db, version, ...deps]);
-  return { data, loading };
+  return { data, loading, error };
 }

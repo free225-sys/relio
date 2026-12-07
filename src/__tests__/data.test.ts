@@ -595,3 +595,70 @@ describe('export et catégories', () => {
     expect((await listAllCategories(db)).find((c) => c.id === tontine.id)).toMatchObject({ is_archived: 1, uses: 1 });
   });
 });
+
+/**
+ * Lot 6 — jeu de test « septembre » inspiré du prototype : chaque chiffre affiché vient
+ * d'un seul calcul, et les 4 incohérences relevées dans le prototype ne se reproduisent pas.
+ */
+describe('jeu de test : aucune des 4 incohérences du prototype', () => {
+  const LOGEMENT = '10000000-0000-4000-8000-000000000003';
+  const ABONNEMENTS = '10000000-0000-4000-8000-000000000009';
+  const SHOPPING = '10000000-0000-4000-8000-000000000004';
+  const day = (d: number, h = 12) => new Date(2026, 8, d, h).toISOString();
+
+  async function september() {
+    const db = await freshDb();
+    const wave = await createAccount(db, USER, { name: 'Wave', account_type: 'mobile_money', opening_balance_minor: 412000 }, id);
+    const banque = await createAccount(db, USER, { name: 'Banque', account_type: 'bank', opening_balance_minor: 900000 }, id);
+    const cash = await createAccount(db, USER, { name: 'Espèces', account_type: 'cash', opening_balance_minor: 100000 }, id);
+    const tx = (kind: 'expense' | 'income', amount: number, cat: string, acc: string, d: number) =>
+      createTransaction(db, USER, { kind, amount_minor: amount, category_id: cat, source_account_id: kind === 'expense' ? acc : null, destination_account_id: kind === 'income' ? acc : null, occurred_at: day(d) }, id);
+    await tx('income', 850000, SALAIRE, banque.id, 1);
+    await tx('expense', 200000, LOGEMENT, banque.id, 2);
+    await tx('expense', 32500, ALIMENTATION, wave.id, 3);
+    await tx('expense', 27000, TRANSPORT, wave.id, 4);
+    await tx('expense', 32500, TRANSPORT, cash.id, 6);
+    await tx('expense', 45000, SHOPPING, wave.id, 9);
+    await createTransaction(db, USER, { kind: 'transfer', amount_minor: 50000, source_account_id: banque.id, destination_account_id: wave.id, occurred_at: day(5) }, id);
+    for (const [cat, limit] of [[ALIMENTATION, 200000], [TRANSPORT, 120000], [LOGEMENT, 300000], [SHOPPING, 60000], [ABONNEMENTS, 20000], ['10000000-0000-4000-8000-000000000005', 40000]] as const)
+      await saveBudget(db, USER, { categoryId: cat, year: 2026, month: 8, limit, threshold: 75 }, id);
+    return { db, wave, banque, cash };
+  }
+
+  it('1. budget global = somme des catégories, sauf plafond saisi', async () => {
+    const { db } = await september();
+    expect((await budgetOverview(db, 2026, 8)).global).toMatchObject({ explicit: false, limit: 740000 });
+    await saveBudget(db, USER, { categoryId: null, year: 2026, month: 8, limit: 800000, threshold: 90 }, id);
+    expect((await budgetOverview(db, 2026, 8)).global).toMatchObject({ explicit: true, limit: 800000 });
+  });
+
+  it('2. « Disponible » = total de Mes comptes, calculé à la main', async () => {
+    const { db } = await september();
+    // 412 000 + 900 000 + 100 000 + 850 000 − 200 000 − 32 500 − 27 000 − 32 500 − 45 000 ; transfert neutre
+    const byHand = 412000 + 900000 + 100000 + 850000 - 200000 - 32500 - 27000 - 32500 - 45000;
+    expect(await totalBalance(db)).toBe(byHand);
+    expect((await listAccounts(db)).reduce((s, a) => s + a.balance_minor, 0)).toBe(byHand);
+    const month = await periodTotals(db, new Date(2026, 8, 1).toISOString(), new Date(2026, 9, 1).toISOString());
+    expect(month).toEqual({ income: 850000, expense: 337000 }); // le reste du mois s'affiche à part
+  });
+
+  it('3. l’alerte Transport reprend les transactions (59 500 sur 120 000, 50 %)', async () => {
+    const { db } = await september();
+    const line = (await budgetOverview(db, 2026, 8)).lines.find((l) => l.name === 'Transport')!;
+    expect(line).toMatchObject({ spent: 59500, limit: 120000, pct: 50, status: 'ok' });
+    await createTransaction(db, USER, { kind: 'expense', amount_minor: 32500, category_id: TRANSPORT, source_account_id: (await listAccounts(db))[0]!.id, occurred_at: day(10) }, id);
+    const alerts = await refreshNotifications(db, id, new Date(2026, 8, 10, 18));
+    const transport = alerts.find((n) => n.key.startsWith(`budget:${TRANSPORT}`))!;
+    expect(transport.title).toBe('Budget Transport à 77 %');
+    expect(transport.body).toMatch(/^Il reste 28.000.FCFA/); // 120 000 − 92 000
+    expect((await analyse(db, '30j', new Date(2026, 8, 10, 18))).categories.find((c) => c.name === 'Transport')!.spent).toBe(92000);
+  });
+
+  it('4. Netflix débité le 7 septembre : prochaine échéance le 7 octobre', async () => {
+    const { db, wave } = await september();
+    const netflix = await createRecurring(db, USER, { kind: 'expense', amount: 5000, accountId: wave.id, categoryId: ABONNEMENTS, title: 'Netflix', frequency: 'monthly', firstDue: day(7, 9) }, id);
+    await confirmDue(db, netflix.id, id);
+    const next = new Date((await listRecurring(db)).find((r) => r.id === netflix.id)!.next_due_at);
+    expect([next.getMonth(), next.getDate()]).toEqual([9, 7]);
+  });
+});

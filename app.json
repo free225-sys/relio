@@ -2,7 +2,7 @@
   "expo": {
     "name": "RELIO",
     "slug": "relio",
-    "version": "0.1.0",
+    "version": "0.6.0",
     "scheme": "relio",
     "orientation": "portrait",
     "icon": "./assets/icon.png",

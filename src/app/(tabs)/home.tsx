@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/auth/AuthProvider';
 import { AppText } from '@/components/AppText';
+import { SkeletonList } from '@/components/StatusLayers';
 import { Bar, statusColor } from '@/components/Bar';
 import { Button } from '@/components/Button';
 import { DueList } from '@/components/DueList';
@@ -92,7 +93,7 @@ export default function HomeScreen() {
         <View style={styles.heroAmount} accessibilityLabel={hidden ? 'Solde masqué' : `Disponible : ${formatAmount(available)} francs CFA`}>
           <AppText style={styles.heroValue} adjustsFontSizeToFit numberOfLines={1}>
             {available < 0 && !hidden ? '−' : ''}
-            {money(available)}
+            {accounts ? money(available) : '…'}
           </AppText>
           <AppText style={styles.heroCurrency}>FCFA</AppText>
         </View>
@@ -104,6 +105,10 @@ export default function HomeScreen() {
 
       <SyncBadge />
 
+      {accounts === null ? (
+        <SkeletonList count={4} height={110} />
+      ) : (
+        <>
       {due && due.length > 0 && <DueList items={due} />}
 
       {noAccount && (
@@ -226,6 +231,8 @@ export default function HomeScreen() {
           <RecentRow key={t.id} t={t} hidden={hidden} last={i === recent.length - 1} />
         ))}
       </View>
+        </>
+      )}
       <View style={{ height: 24 }} />
     </ScrollView>
   );

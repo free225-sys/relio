@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, SectionList, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
+import { SkeletonList } from '@/components/StatusLayers';
 import { Icon } from '@/components/Icon';
 import { SyncBadge } from '@/components/page';
 import { useQuery } from '@/data/DataProvider';
@@ -14,6 +15,8 @@ import { formatAmount, formatSigned } from '@/lib/format';
 import { setTxFilters, shiftMonth, useTxFilters } from '@/state/txFilters';
 import { categoryStyle } from '@/theme/categories';
 import { colors, fonts, minTouch, radius, spacing } from '@/theme/tokens';
+
+const PAGE = 100;
 
 const KINDS: [TransactionKind | null, string][] = [
   [null, 'Tout'],
@@ -30,10 +33,17 @@ export default function TransactionsScreen() {
   const insets = useSafeAreaInsets();
   const f = useTxFilters();
   const range = monthRange(f.year, f.month);
+  // Chargement progressif : 100 lignes, puis 100 de plus en arrivant en bas (téléphones modestes).
+  const filterKey = [f.year, f.month, f.kind, f.accountId, f.categoryId, f.search].join('|');
+  const [paging, setPaging] = useState({ key: filterKey, limit: PAGE });
+  const limit = paging.key === filterKey ? paging.limit : PAGE;
   const { data: rows } = useQuery(
-    (d) => listTransactions(d, { ...range, kind: f.kind ?? undefined, accountId: f.accountId ?? undefined, categoryId: f.categoryId ?? undefined, search: f.search, limit: 1000 }),
-    [f.year, f.month, f.kind, f.accountId, f.categoryId, f.search],
+    (d) => listTransactions(d, { ...range, kind: f.kind ?? undefined, accountId: f.accountId ?? undefined, categoryId: f.categoryId ?? undefined, search: f.search, limit }),
+    [filterKey, limit],
   );
+  const loadMore = () => {
+    if (rows && rows.length >= limit) setPaging({ key: filterKey, limit: limit + PAGE });
+  };
   const { data: totals } = useQuery((d) => periodTotals(d, range.from, range.to), [f.year, f.month]);
   const advanced = !!f.accountId || !!f.categoryId;
 
@@ -178,8 +188,14 @@ export default function TransactionsScreen() {
               {f.search || f.kind || advanced ? 'Essayez un autre mot-clé ou filtre.' : 'Appuyez sur + pour enregistrer une dépense.'}
             </AppText>
           </View>
-        ) : undefined
+        ) : (
+          <SkeletonList count={5} height={62} />
+        )
       }
+      onEndReached={loadMore}
+      onEndReachedThreshold={0.5}
+      initialNumToRender={12}
+      windowSize={7}
       ListFooterComponent={<View style={{ height: 24 }} />}
     />
   );

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { AppState, Linking, Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
+import { SkeletonList } from '@/components/StatusLayers';
 import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
 import { Card, Page } from '@/components/page';
@@ -131,6 +132,7 @@ export default function NotificationsScreen() {
         </Pressable>
       )}
 
+      {!items && <SkeletonList count={4} height={76} />}
       {items && items.length === 0 && (
         <View style={styles.empty}>
           <View style={styles.emptyIcon}>

@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
+import { SkeletonList } from '@/components/StatusLayers';
 import { Bar } from '@/components/Bar';
 import { Icon } from '@/components/Icon';
 import { Page, SyncBadge } from '@/components/page';
@@ -30,6 +31,7 @@ export default function GoalsScreen() {
         </View>
       )}
       <SyncBadge />
+      {!goals && <SkeletonList count={2} height={130} />}
       {goals?.map((g) => (
         <GoalCard key={g.id} g={g} />
       ))}

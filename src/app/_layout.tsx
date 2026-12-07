@@ -12,10 +12,20 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
 import { resolveRedirect } from '@/auth/gate';
 import { DataProvider } from '@/data/DataProvider';
+import { CrashScreen, DataErrorBanner } from '@/components/StatusLayers';
 import { NotificationRunner } from '@/notifications/NotificationRunner';
 import { colors } from '@/theme/tokens';
 
 SplashScreen.preventAutoHideAsync();
+
+/** Filet de sécurité d'Expo Router : un écran qui plante affiche un écran de secours. */
+export function ErrorBoundary(props: { error: Error; retry: () => Promise<void> }) {
+  return (
+    <SafeAreaProvider>
+      <CrashScreen {...props} />
+    </SafeAreaProvider>
+  );
+}
 
 /** Grande feuille de saisie, ouverte depuis le bas. */
 const sheet: NativeStackNavigationOptions = {
@@ -95,6 +105,7 @@ export default function RootLayout() {
             <Stack.Screen name="goals/new" options={sheet} />
             <Stack.Screen name="recurring/new" options={sheet} />
           </Stack>
+          <DataErrorBanner />
         </DataProvider>
       </AuthProvider>
     </SafeAreaProvider>
