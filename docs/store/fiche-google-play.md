@@ -11,13 +11,13 @@ RELIO – Budget et dépenses
 
 ## Description courte (80 caractères max.)
 
-Suivez vos dépenses Mobile Money, espèces et banque. Budgets et épargne en FCFA.
+Suivez vos dépenses Mobile Money, espèces et banque. Budgets et épargne.
 
 ## Description complète (4 000 caractères max.)
 
 > Les noms Wave, Orange Money, MTN MoMo et Moov Money ne figurent que dans la description, pour dire avec quels comptes l'appli s'utilise ; ils restent hors du nom, de la description courte et des visuels (règles de Google sur les marques).
 
-RELIO vous aide à savoir où va votre argent, en FCFA, même sans connexion.
+RELIO vous aide à savoir où va votre argent, même sans connexion.
 
 Notez vos dépenses, vos revenus et vos transferts en quelques secondes, sur tous vos comptes : Wave, Orange Money, MTN MoMo, Moov Money, espèces, compte bancaire. RELIO calcule le solde de chaque compte et ce qu'il vous reste à dépenser.
 
