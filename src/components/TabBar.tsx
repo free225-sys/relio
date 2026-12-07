@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     ...Platform.select({
       ios: { shadowColor: colors.primary, shadowOpacity: 0.45, shadowRadius: 9, shadowOffset: { width: 0, height: 8 } },
       android: { elevation: 6 },
-      default: { boxShadow: '0 8px 18px -8px rgba(27,94,67,0.9)' },
+      default: { boxShadow: '0 8px 18px -8px rgba(77,91,122,0.9)' },
     }),
   },
 });

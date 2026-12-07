@@ -455,3 +455,30 @@ DEV` unlocks first application. Do not merge PR #1 or start Lot 1.
   prototype do not come back (global budget, « Disponible » vs accounts total, Transport alert vs
   transactions, Netflix next due date). 118 tests.
 - App version 0.6.0 (shown in Profil › À propos).
+
+## 2026-12-07 — Lot 6 validated on device
+
+- Dev Lead tested the lot 6 APK (build 104ac580, version 0.6.0): loading placeholders, large text,
+  full journey without crash — all OK. PR #10 merged into develop.
+
+## 2026-12-07 — Lot 7: publication preparation
+
+- See `docs/PUBLICATION.md`. Blocked on Relais IT's D-U-N-S number (requested 2026-12-02, standard
+  free process) before the Google Play organisation account can be created with
+  contact@relaisit.com. Ready: AAB release workflow (`[aab]`), store listing, data safety answers,
+  privacy policy and account deletion pages for relaisit.com, 512 icon and feature graphic,
+  unneeded Android permissions blocked.
+
+## 2026-12-07 — Colour redesign (« nature » palette)
+
+- Dev Lead's request: apply the palette #131B2B, #20263C, #4D5B7A, #8490AC, #E6E7E4 to the whole
+  project, logo included. Green #1B5E43 and lime #C9E265 are gone.
+- Tokens (`src/theme/tokens.ts`): primary = slate #4D5B7A, dark cards and splash = night #20263C,
+  text = ink #131B2B, accent on dark = mist #8490AC (was `lime`, renamed `accent`), tracks = stone
+  #E6E7E4. Red and amber stay for errors and alerts (meaning, not decoration). Contrast checked:
+  white on primary 6.8:1, primary on background 6.1:1, secondary text ≥ 5:1.
+- Logo « R + mouvement » redrawn: white R on night, mist corner — app icon, adaptive icon
+  background, splash, favicon, store icon 512, feature graphic, web pages for relaisit.com.
+- Category colours stay distinct (needed to tell them apart); green ones moved to slate, Factures
+  to night.
+- `metro.config.js`: `.wasm` asset for the expo-sqlite web preview. Version 0.7.0.

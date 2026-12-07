@@ -2,7 +2,7 @@ import type { IconName } from '@/components/Icon';
 
 /** Icônes proposées pour un objectif (clé stockée : nom Material). */
 export const GOAL_ICONS: { key: IconName; label: string; color: string }[] = [
-  { key: 'savings', label: 'Épargne', color: '#1B5E43' },
+  { key: 'savings', label: 'Épargne', color: '#4D5B7A' },
   { key: 'two-wheeler', label: 'Moto', color: '#2C6E8F' },
   { key: 'directions-car', label: 'Voiture', color: '#4A5A7A' },
   { key: 'cottage', label: 'Maison', color: '#7A5A1E' },

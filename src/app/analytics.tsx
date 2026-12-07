@@ -15,7 +15,7 @@ import { formatAmount, formatMoney, formatSigned } from '@/lib/format';
 import { categoryStyle } from '@/theme/categories';
 import { colors, fonts } from '@/theme/tokens';
 
-const INCOME_COLOR = '#7FA98F';
+const INCOME_COLOR = '#8490AC';
 
 export default function AnalyticsScreen() {
   const [period, setPeriod] = useState<Period>('30j');
@@ -121,7 +121,7 @@ export default function AnalyticsScreen() {
       {insight && (
         <View style={styles.insight}>
           <View style={styles.insightIcon}>
-            <Icon name="lightbulb-outline" size={19} color={colors.lime} />
+            <Icon name="lightbulb-outline" size={19} color={colors.accent} />
           </View>
           <AppText style={styles.insightText}>{insight}</AppText>
         </View>
@@ -158,7 +158,7 @@ function Tile({ label, value, sub, onPress }: { label: string; value: string; su
 function ChangeChip({ pct }: { pct: number }) {
   const up = pct > 0;
   return (
-    <View style={[styles.change, { backgroundColor: up ? colors.warningTint : '#E8F0EB' }]}>
+    <View style={[styles.change, { backgroundColor: up ? colors.warningTint : colors.positiveTint }]}>
       <Icon name={up ? 'trending-up' : 'trending-down'} size={15} color={up ? colors.warningText : colors.primary} />
       <AppText variant="caption" color={up ? colors.warningText : colors.primary} style={styles.bold}>
         {Math.abs(pct)} %
@@ -256,6 +256,6 @@ const styles = StyleSheet.create({
   flow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 30 },
   sep: { height: 1, backgroundColor: colors.border },
   insight: { backgroundColor: colors.text, borderRadius: 20, padding: 17, flexDirection: 'row', gap: 13, alignItems: 'flex-start' },
-  insightIcon: { width: 34, height: 34, borderRadius: 12, backgroundColor: 'rgba(201,226,101,0.16)', alignItems: 'center', justifyContent: 'center' },
+  insightIcon: { width: 34, height: 34, borderRadius: 12, backgroundColor: 'rgba(132,144,172,0.16)', alignItems: 'center', justifyContent: 'center' },
   insightText: { flex: 1, fontFamily: fonts.medium, fontSize: 13.5, lineHeight: 20, color: 'rgba(255,255,255,0.92)' },
 });
