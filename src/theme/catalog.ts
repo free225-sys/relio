@@ -21,7 +21,7 @@ export type Category = { label: string; icon: IconName; color: string };
 
 /** Catégories par défaut, reprises du prototype. */
 export const CATEGORIES: Record<CategoryKey, Category> = {
-  food: { label: 'Alimentation', icon: 'restaurant', color: '#1B5E43' },
+  food: { label: 'Alimentation', icon: 'restaurant', color: '#4D5B7A' },
   transport: { label: 'Transport', icon: 'directions-car', color: '#2C6E8F' },
   housing: { label: 'Logement', icon: 'cottage', color: '#7A5A1E' },
   shopping: { label: 'Shopping', icon: 'shopping-bag', color: '#8B4A6B' },
@@ -30,7 +30,7 @@ export const CATEGORIES: Record<CategoryKey, Category> = {
   fun: { label: 'Loisirs', icon: 'confirmation-number', color: '#6B7A2C' },
   subs: { label: 'Abonnements', icon: 'autorenew', color: '#5A4A8B' },
   travel: { label: 'Voyage', icon: 'flight', color: '#2C8F7E' },
-  income: { label: 'Revenu', icon: 'payments', color: '#1B5E43' },
+  income: { label: 'Revenu', icon: 'payments', color: '#4D5B7A' },
   transfer: { label: 'Transfert', icon: 'swap-horiz', color: '#646D6B' },
   other: { label: 'Autre', icon: 'more-horiz', color: '#646D6B' },
 };
@@ -49,5 +49,5 @@ export const ACCOUNT_PRESETS: AccountPreset[] = [
   { label: 'Orange Money', type: 'mobile_money', icon: 'smartphone', color: '#B4741C' },
   { label: 'MTN Money', type: 'mobile_money', icon: 'sim-card', color: '#8A6D12' },
   { label: 'Moov Money', type: 'mobile_money', icon: 'smartphone', color: '#2C5A8F' },
-  { label: 'Compte bancaire', type: 'bank', icon: 'account-balance', color: '#1B5E43' },
+  { label: 'Compte bancaire', type: 'bank', icon: 'account-balance', color: '#4D5B7A' },
 ];

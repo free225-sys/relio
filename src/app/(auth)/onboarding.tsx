@@ -15,7 +15,7 @@ const SLIDES: { title: string; body: string; icon: IconName; art: string }[] = [
     title: 'Bienvenue sur RELIO',
     body: 'Suivez vos dépenses, maîtrisez votre budget et comprenez mieux votre argent.',
     icon: 'account-balance-wallet',
-    art: '#F2F7F4',
+    art: '#ECEEF3',
   },
   {
     title: 'Comprenez où va votre argent',
