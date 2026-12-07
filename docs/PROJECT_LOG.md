@@ -432,3 +432,10 @@ DEV` unlocks first application. Do not merge PR #1 or start Lot 1.
   lawyer before publication). Home bell shows an unread dot.
 - New native modules: expo-notifications, expo-file-system, expo-sharing.
 - Tests: 114. Android bundle builds.
+
+## 2026-12-07 — Lot 5 validated on device
+
+- Dev Lead tested the lot 5 APK (build a3a6b70d): profile, notifications and settings, security,
+  custom categories, CSV export (file opened correctly: `RELIO-transactions-2026-12.csv`), name
+  change, sign-out warning — all OK.
+- PR #9 merged into develop. Next: lot 6 (quality).
