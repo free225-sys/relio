@@ -36,7 +36,7 @@ export async function ensureLocalUser(db: Db, userId: string): Promise<void> {
 
 /** Efface toutes les données de l'utilisateur et la file d'envoi (déconnexion). */
 export async function wipeUserData(db: Db): Promise<void> {
-  await db.exec('delete from goal_contributions; delete from savings_goals; delete from recurring_templates; delete from budgets; delete from transactions; delete from accounts; delete from categories; delete from sync_queue; delete from meta;');
+  await db.exec('delete from local_notifications; delete from goal_contributions; delete from savings_goals; delete from recurring_templates; delete from budgets; delete from transactions; delete from accounts; delete from categories; delete from sync_queue; delete from meta;');
 }
 
 export async function seedSystemCategories(db: Db): Promise<void> {

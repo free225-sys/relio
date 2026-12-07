@@ -28,3 +28,6 @@ export function categoryStyle(iconKey: string | null, kind?: 'expense' | 'income
   const s = kind === 'transfer' ? TRANSFER : (iconKey && STYLES[iconKey]) || FALLBACK;
   return { ...s, tint: `${s.color}15` };
 }
+
+/** Clés d'icône proposées pour une catégorie personnelle. */
+export const CATEGORY_ICON_KEYS = Object.keys(STYLES);

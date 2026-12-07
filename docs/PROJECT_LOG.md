@@ -404,3 +404,38 @@ DEV` unlocks first application. Do not merge PR #1 or start Lot 1.
   expense, trend bars with comparison to the previous period of the same length, last 4 months
   income vs expenses, category breakdown, cash flow and net savings, monthly tip.
 - Tests: 109. Android bundle builds.
+
+## 2026-12-07 — Lot 4 validated on device
+
+- Dev Lead tested the lot 4 APK (build db0ed7f3): goals (deposit, withdrawal, reached), recurring
+  payments (confirm, skip, pause, from a transaction), analysis periods — all OK.
+- PR #8 merged into develop.
+
+## 2026-12-07 — Lot 5: notifications and settings
+
+- Decisions (Dev Lead, 2026-12-07): notifications are computed on the phone (no push server, no
+  Firebase); export is CSV only; dark theme is postponed.
+- Supabase migration `0003_delete_my_account.sql`: `delete_my_account()` security definer, for
+  the signed-in caller only, removes all their rows then the auth user. Applied on relio-dev-lot02.
+- Local schema v4: `local_notifications` (never synced). Types: budget threshold / over budget,
+  recurring due, goal halfway / reached, week busier than the previous one (from Wednesday,
+  +20 % and 5 000 FCFA). One alert per stable key. Android: at most 3 per day, none 21:00–8:00;
+  recurring reminders scheduled at 9:00 on the due date (work with the app closed).
+- Screens: real Profile tab (user card, grouped rows, unread badge, about, sign-out that first
+  tries to send pending changes and warns if some would be lost), Notifications (list, read /
+  unread, mark all read, per-type switches, Android permission), personal info (name), security
+  (lock delay immediate / 30 s / 1 min / 5 min, biometrics on/off, change PIN, change password
+  after checking the current one), categories (custom: add, rename, icon, archive, delete if
+  unused), appearance (hide amounts by default), CSV export (this month, last month, this year,
+  all; shared via the Android share sheet), privacy (what is collected, account deletion typed
+  confirmation), help (FAQ, support e-mail), draft terms and privacy policy (to be validated by a
+  lawyer before publication). Home bell shows an unread dot.
+- New native modules: expo-notifications, expo-file-system, expo-sharing.
+- Tests: 114. Android bundle builds.
+
+## 2026-12-07 — Lot 5 validated on device
+
+- Dev Lead tested the lot 5 APK (build a3a6b70d): profile, notifications and settings, security,
+  custom categories, CSV export (file opened correctly: `RELIO-transactions-2026-12.csv`), name
+  change, sign-out warning — all OK.
+- PR #9 merged into develop. Next: lot 6 (quality).
