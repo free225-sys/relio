@@ -1,0 +1,30 @@
+name: Version Google Play (AAB)
+
+# Lance la version à publier : un commit poussé dont le message contient « [aab] ».
+# Profil EAS « production » : app-bundle signé, numéro de version incrémenté par EAS,
+# variables Supabase de production (eas.json). L'envoi au Play Store se fait ensuite
+# avec `eas submit` (clé de compte de service Google, à créer avec la Play Console).
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[aab]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm ci
+      - run: npm test -- --ci
+      - name: Relier le projet Expo @maro225/relio
+        run: eas init --account maro225 --non-interactive --force
+      - name: Construire l'AAB (profil production)
+        run: eas build --platform android --profile production --non-interactive --no-wait
