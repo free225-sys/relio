@@ -4,11 +4,20 @@ Décisions du 2026-12-07 : compte Google Play Relais IT **à créer** ; base de 
 **relio-prod** (nouveau projet Supabase, Paris) ; icône **R + mouvement** (l'icône actuelle) ;
 politique de confidentialité publiée **sur relaisit.com**.
 
+## État au 2026-12-07
+
+- **Compte développeur Google Play** : aucun n'existe encore (aucun formulaire soumis, aucun paiement).
+  Propriétaire recommandé : le compte Google contact@relaisit.com (domaine de l'entreprise).
+- **D-U-N-S** : demande déposée le 2026-12-02 via Dun & Bradstreet Afrique (dnbsame.com), procédure
+  standard gratuite ; informations complémentaires envoyées le 2026-12-06. Numéro pas encore attribué.
+  Ne pas déposer de seconde demande ; ne pas prendre l'option payante. À réception, vérifier que la
+  raison sociale et l'adresse correspondent au RCCM avant de les saisir chez Google.
+
 ## Qui fait quoi
 
 | # | Étape | Qui | État |
 |---|---|---|---|
-| 1 | Créer le compte développeur Google Play « Organisation » Relais IT (25 $, vérification d'identité) | Wilkam | À faire |
+| 1 | Créer le compte développeur Google Play « Organisation » Relais IT avec contact@relaisit.com (25 $, vérification d'identité) | Wilkam | En attente du D-U-N-S |
 | 2 | Créer le projet Supabase `relio-prod` (région Paris) ; saisir soi-même le mot de passe de la base | Wilkam | À faire |
 | 3 | Appliquer les migrations 0001 → 0003 et `seed.sql` sur relio-prod ; réglages Auth (code à 6 chiffres, mot de passe ≥ 8, confirmation par e-mail) | Claude | Après 2 |
 | 4 | Brancher le serveur d'e-mails Relais IT (SMTP Hostinger) sur relio-prod ; mot de passe de la boîte saisi par Wilkam | Claude + Wilkam | Après 2 |
