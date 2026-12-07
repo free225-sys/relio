@@ -455,3 +455,16 @@ DEV` unlocks first application. Do not merge PR #1 or start Lot 1.
   prototype do not come back (global budget, « Disponible » vs accounts total, Transport alert vs
   transactions, Netflix next due date). 118 tests.
 - App version 0.6.0 (shown in Profil › À propos).
+
+## 2026-12-07 — Lot 6 validated on device
+
+- Dev Lead tested the lot 6 APK (build 104ac580, version 0.6.0): loading placeholders, large text,
+  full journey without crash — all OK. PR #10 merged into develop.
+
+## 2026-12-07 — Lot 7: publication preparation
+
+- See `docs/PUBLICATION.md`. Blocked on Relais IT's D-U-N-S number (requested 2026-12-02, standard
+  free process) before the Google Play organisation account can be created with
+  contact@relaisit.com. Ready: AAB release workflow (`[aab]`), store listing, data safety answers,
+  privacy policy and account deletion pages for relaisit.com, 512 icon and feature graphic,
+  unneeded Android permissions blocked.
