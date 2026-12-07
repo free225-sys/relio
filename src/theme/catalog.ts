@@ -31,8 +31,8 @@ export const CATEGORIES: Record<CategoryKey, Category> = {
   subs: { label: 'Abonnements', icon: 'autorenew', color: '#5A4A8B' },
   travel: { label: 'Voyage', icon: 'flight', color: '#2C8F7E' },
   income: { label: 'Revenu', icon: 'payments', color: '#4D5B7A' },
-  transfer: { label: 'Transfert', icon: 'swap-horiz', color: '#646D6B' },
-  other: { label: 'Autre', icon: 'more-horiz', color: '#646D6B' },
+  transfer: { label: 'Transfert', icon: 'swap-horiz', color: '#5F687F' },
+  other: { label: 'Autre', icon: 'more-horiz', color: '#5F687F' },
 };
 
 export type AccountType = 'cash' | 'mobile_money' | 'bank';

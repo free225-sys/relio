@@ -31,7 +31,7 @@ const TYPE_STYLE: Record<AccountType, { icon: IconName; color: string }> = {
   mobile_money: { icon: 'smartphone', color: '#2C6E8F' },
   bank: { icon: 'account-balance', color: '#4D5B7A' },
   card: { icon: 'credit-card', color: '#4A5A7A' },
-  other: { icon: 'account-balance-wallet', color: '#646D6B' },
+  other: { icon: 'account-balance-wallet', color: '#5F687F' },
 };
 
 export function accountStyle(type: AccountType, provider: string | null): { icon: IconName; color: string; tint: string } {

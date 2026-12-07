@@ -36,7 +36,7 @@ export default function ForgotSentScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.surface, paddingHorizontal: 24 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  badge: { width: 78, height: 78, borderRadius: 28, backgroundColor: '#EDF4EF', alignItems: 'center', justifyContent: 'center' },
+  badge: { width: 78, height: 78, borderRadius: 28, backgroundColor: '#ECEEF3', alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: fonts.extrabold, fontSize: 22, letterSpacing: -0.6, color: colors.text, marginTop: 22 },
   text: { fontSize: 13.5, lineHeight: 21, textAlign: 'center', marginTop: 10, maxWidth: 300 },
   link: { alignItems: 'center', marginTop: 6 },

@@ -12,17 +12,17 @@ const STYLES: Record<string, { icon: IconName; color: string }> = {
   ticket: { icon: 'confirmation-number', color: '#6B7A2C' },
   repeat: { icon: 'autorenew', color: '#5A4A8B' },
   plane: { icon: 'flight', color: '#2C8F7E' },
-  'circle-ellipsis': { icon: 'more-horiz', color: '#646D6B' },
+  'circle-ellipsis': { icon: 'more-horiz', color: '#5F687F' },
   'briefcase-business': { icon: 'work', color: '#4D5B7A' },
   laptop: { icon: 'laptop', color: '#2C6E8F' },
   store: { icon: 'storefront', color: '#7A5A1E' },
   'rotate-ccw': { icon: 'undo', color: '#4A5A7A' },
   gift: { icon: 'redeem', color: '#8B4A6B' },
-  'circle-plus': { icon: 'add-circle-outline', color: '#646D6B' },
+  'circle-plus': { icon: 'add-circle-outline', color: '#5F687F' },
 };
 
-const TRANSFER = { icon: 'swap-horiz' as IconName, color: '#646D6B' };
-const FALLBACK = { icon: 'label' as IconName, color: '#646D6B' };
+const TRANSFER = { icon: 'swap-horiz' as IconName, color: '#5F687F' };
+const FALLBACK = { icon: 'label' as IconName, color: '#5F687F' };
 
 export function categoryStyle(iconKey: string | null, kind?: 'expense' | 'income' | 'transfer') {
   const s = kind === 'transfer' ? TRANSFER : (iconKey && STYLES[iconKey]) || FALLBACK;
