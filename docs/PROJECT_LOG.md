@@ -439,3 +439,19 @@ DEV` unlocks first application. Do not merge PR #1 or start Lot 1.
   custom categories, CSV export (file opened correctly: `RELIO-transactions-2026-12.csv`), name
   change, sign-out warning — all OK.
 - PR #9 merged into develop. Next: lot 6 (quality).
+
+## 2026-12-07 — Lot 6: quality
+
+- Every local read goes through `useQuery`, which now catches failures: the last value stays on
+  screen and a shared banner offers « Réessayer ». Expo Router `ErrorBoundary` at the root: a
+  crashing screen shows a recovery screen instead of closing the app.
+- Loading placeholders on Home, Transactions, Budgets, Goals (list and detail), Recurring,
+  Accounts, Notifications and Analysis; empty states were already in place.
+- Transactions list: progressive loading (100 rows, then 100 more near the bottom), smaller
+  render window for entry-level phones.
+- Accessibility: text follows the Android font size up to 1.4×, choice chips at 44 px, every
+  icon-only button has a label (checked by script).
+- Calculation tests: a « September » data set checks by hand that the 4 inconsistencies of the
+  prototype do not come back (global budget, « Disponible » vs accounts total, Transport alert vs
+  transactions, Netflix next due date). 118 tests.
+- App version 0.6.0 (shown in Profil › À propos).

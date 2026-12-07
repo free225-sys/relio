@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
+import { SkeletonList } from '@/components/StatusLayers';
 import { DueList } from '@/components/DueList';
 import { Icon } from '@/components/Icon';
 import { Card, Page, SyncBadge } from '@/components/page';
@@ -43,6 +44,7 @@ export default function RecurringScreen() {
           Tous les paiements
         </AppText>
       )}
+      {!rows && <SkeletonList count={3} height={70} />}
       {rows?.map((r) => (
         <RecurringItem key={r.id} r={r} />
       ))}
