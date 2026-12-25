@@ -69,7 +69,7 @@ export default function BudgetsScreen() {
             <AppText style={styles.heroValue}>{formatAmount(Math.abs(g.limit - g.spent))}</AppText>
             <AppText style={styles.heroUnit}>{g.spent > g.limit ? 'FCFA de dépassement' : 'FCFA restants'}</AppText>
           </View>
-          <Bar pct={g.pct} color={g.status === 'depasse' ? '#F0A08A' : colors.lime} track="rgba(255,255,255,0.18)" height={9} />
+          <Bar pct={g.pct} color={g.status === 'depasse' ? '#F2A99A' : colors.accent} track="rgba(255,255,255,0.18)" height={9} />
           <View style={styles.between}>
             <AppText variant="caption" color="rgba(255,255,255,0.75)">
               {formatAmount(g.spent)} dépensés · {g.pct} %
@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
   rowIcon: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   status: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 },
   statusText: { fontFamily: fonts.bold },
-  create: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, minHeight: 52, borderRadius: 16, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(27,94,67,0.35)', backgroundColor: colors.primaryTint },
+  create: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, minHeight: 52, borderRadius: 16, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(77,91,122,0.35)', backgroundColor: colors.primaryTint },
   copyLink: { alignSelf: 'center', paddingVertical: 6 },
   emptyCard: { alignItems: 'center', gap: 8, backgroundColor: colors.surface, borderRadius: 20, borderWidth: 1, borderColor: colors.border, padding: 22 },
   emptyIcon: { width: 64, height: 64, borderRadius: 22, backgroundColor: colors.primaryTint, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },

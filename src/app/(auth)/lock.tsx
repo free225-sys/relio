@@ -92,5 +92,5 @@ const styles = StyleSheet.create({
   hello: { fontFamily: fonts.extrabold, fontSize: 24, letterSpacing: -0.7, color: colors.textOnPrimary, marginTop: 22 },
   sub: { fontFamily: fonts.medium, fontSize: 13, color: 'rgba(255,255,255,0.75)', marginTop: 8, textAlign: 'center' },
   message: { color: '#F3B4A8', textAlign: 'center', minHeight: 36 },
-  warning: { color: colors.lime },
+  warning: { color: colors.accent },
 });

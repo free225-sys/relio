@@ -1,36 +1,50 @@
 /**
- * Jetons de design repris du prototype RELIO (Claude Design, novembre 2026).
+ * Jetons de design de RELIO.
  *
- * Les gris de texte du prototype (#8A918F, #9AA19F) ont été foncés pour
- * atteindre un contraste d'au moins 4,5:1 sur le fond de l'appli (WCAG AA).
+ * Refonte du 2026-12-07 : palette « nature » choisie par Relais IT (palettedecouleur.net),
+ * cinq teintes — #131B2B, #20263C, #4D5B7A, #8490AC, #E6E7E4. Les autres valeurs en dérivent.
+ * Contrastes vérifiés (WCAG AA) : texte blanc sur primary 6,8:1 ; primary sur le fond 6,1:1 ;
+ * textSecondary 5,5:1 et textTertiary 5,0:1 sur le fond. Rouge et ambre restent pour
+ * le sens (erreur, alerte), absents de la palette.
  */
+export const palette = {
+  ink: '#131B2B',
+  night: '#20263C',
+  slate: '#4D5B7A',
+  mist: '#8490AC',
+  stone: '#E6E7E4',
+} as const;
+
 export const colors = {
   // Fonds
-  background: '#F6F6F4',
+  background: '#F3F3F1',
   surface: '#FFFFFF',
-  surfaceMuted: '#FBFBFA',
-  chip: '#F1F2EF',
-  track: '#EDEFEC',
-  divider: '#DDE0DC',
-  disabled: '#D8DEDA',
+  surfaceMuted: '#F9F9F8',
+  chip: '#ECEDEA',
+  track: palette.stone,
+  divider: '#D6D8DC',
+  disabled: '#CDD1DA',
 
   // Texte
-  text: '#14181A',
-  textStrong: '#4A524F',
-  textSecondary: '#5C6563',
-  textTertiary: '#646D6B',
+  text: palette.ink,
+  textStrong: '#3A4458',
+  textSecondary: '#59627A',
+  textTertiary: '#5F687F',
   textOnPrimary: '#FFFFFF',
-  placeholder: '#8A918F',
+  placeholder: '#8A91A3',
 
   // Marque
-  primary: '#1B5E43',
-  primaryPressed: '#134432',
-  primaryLoading: '#2E7355',
-  primaryDark: '#123F2E',
-  primaryDeepest: '#0C2C20',
-  primaryTint: '#F2F7F4',
-  primaryTintText: '#2E5445',
-  lime: '#C9E265',
+  primary: palette.slate,
+  primaryPressed: '#3E4A66',
+  primaryLoading: '#6A7795',
+  primaryDark: palette.night,
+  primaryDeepest: palette.ink,
+  primaryTint: '#ECEEF3',
+  primaryTintText: '#3A4562',
+  /** Accent sur fond sombre (icône, coin du logo, barres sur les cartes foncées). */
+  accent: palette.mist,
+  /** Logo : R blanc sur carré nuit, coin brume. */
+  brand: palette.night,
 
   // États
   danger: '#B3402F',
@@ -38,12 +52,14 @@ export const colors = {
   warning: '#B4741C',
   warningText: '#946318',
   warningTint: '#FBF4E8',
-  info: '#4A5A7A',
-  infoTint: '#EFF1F6',
+  info: palette.slate,
+  infoTint: '#EEF0F5',
+  /** Fond doux des tendances à la baisse et des montants positifs. */
+  positiveTint: '#E8EBF2',
 
-  // Bordures (rgba de #14181A)
-  border: 'rgba(20,24,26,0.07)',
-  borderStrong: 'rgba(20,24,26,0.1)',
+  // Bordures (rgba de l'encre #131B2B)
+  border: 'rgba(19,27,43,0.08)',
+  borderStrong: 'rgba(19,27,43,0.12)',
 } as const;
 
 export const radius = {

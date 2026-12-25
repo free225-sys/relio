@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     minHeight: 52,
   },
-  inputFocused: { backgroundColor: '#FBFDFC' },
+  inputFocused: { backgroundColor: '#FAFBFC' },
   input: { flex: 1, minHeight: 48, fontFamily: fonts.medium, fontSize: 14, color: colors.text },
   codeRow: { flexDirection: 'row', gap: 8 },
   codeBox: { flex: 1, height: 54, borderWidth: 1.5, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },

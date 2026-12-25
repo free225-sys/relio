@@ -8,7 +8,7 @@ type Tone = 'light' | 'dark';
 
 /** Points qui montrent combien de chiffres du code PIN sont saisis. */
 export function PinDots({ length, filled, tone = 'light', error = false }: { length: number; filled: number; tone?: Tone; error?: boolean }) {
-  const on = error ? colors.danger : tone === 'dark' ? colors.lime : colors.primary;
+  const on = error ? colors.danger : tone === 'dark' ? colors.accent : colors.primary;
   const off = tone === 'dark' ? 'rgba(255,255,255,0.22)' : colors.divider;
   return (
     <View style={styles.dots} accessibilityLabel={`${filled} chiffres saisis sur ${length}`}>
@@ -43,7 +43,7 @@ export function PinPad({
       accessibilityLabel={d}
       disabled={disabled}
       onPress={() => onDigit(d)}
-      style={({ pressed }) => [styles.key, { backgroundColor: pressed ? 'rgba(201,226,101,0.25)' : bg }, disabled && styles.disabled]}>
+      style={({ pressed }) => [styles.key, { backgroundColor: pressed ? 'rgba(132,144,172,0.25)' : bg }, disabled && styles.disabled]}>
       <AppText style={[styles.keyText, { color: fg }]}>{d}</AppText>
     </Pressable>
   );
@@ -52,7 +52,7 @@ export function PinPad({
       {keys.map(key)}
       {extra ? (
         <Pressable accessibilityRole="button" accessibilityLabel={extra.label} onPress={extra.onPress} style={styles.key}>
-          <Icon name={extra.icon} size={30} color={tone === 'dark' ? colors.lime : colors.primary} />
+          <Icon name={extra.icon} size={30} color={tone === 'dark' ? colors.accent : colors.primary} />
         </Pressable>
       ) : (
         <View style={styles.key} />

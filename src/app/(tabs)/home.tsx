@@ -98,8 +98,8 @@ export default function HomeScreen() {
           <AppText style={styles.heroCurrency}>FCFA</AppText>
         </View>
         <View style={styles.heroStats}>
-          <HeroStat icon="south-west" iconColor={colors.lime} label="Revenus du mois" value={money(totals?.income ?? 0)} />
-          <HeroStat icon="north-east" iconColor="#F0C08A" label="Dépenses du mois" value={money(spent)} />
+          <HeroStat icon="south-west" iconColor={colors.accent} label="Revenus du mois" value={money(totals?.income ?? 0)} />
+          <HeroStat icon="north-east" iconColor="#E6E7E4" label="Dépenses du mois" value={money(spent)} />
         </View>
       </View>
 
@@ -204,7 +204,7 @@ export default function HomeScreen() {
       {insight && (
         <View style={styles.insight}>
           <View style={styles.insightIcon}>
-            <Icon name="lightbulb-outline" size={19} color={colors.lime} />
+            <Icon name="lightbulb-outline" size={19} color={colors.accent} />
           </View>
           <View style={styles.insightBody}>
             <AppText style={styles.insightText}>{hidden ? insight.replace(/[\d   ]+FCFA/g, `${HIDDEN_AMOUNT} FCFA`) : insight}</AppText>
@@ -257,7 +257,7 @@ function HeroStat({ icon, iconColor, label, value }: { icon: 'south-west' | 'nor
 function TrendChip({ pct }: { pct: number }) {
   const up = pct > 0;
   return (
-    <View style={[styles.trend, { backgroundColor: up ? colors.warningTint : '#E8F0EB' }]} accessibilityLabel={`${up ? 'Hausse' : 'Baisse'} de ${Math.abs(pct)} %`}>
+    <View style={[styles.trend, { backgroundColor: up ? colors.warningTint : colors.positiveTint }]} accessibilityLabel={`${up ? 'Hausse' : 'Baisse'} de ${Math.abs(pct)} %`}>
       <Icon name={up ? 'trending-up' : 'trending-down'} size={15} color={up ? colors.warningText : colors.primary} />
       <AppText variant="caption" color={up ? colors.warningText : colors.primary} style={styles.trendText}>
         {Math.abs(pct)} %
@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
   squareBtn: { width: 44, height: 44, borderRadius: radius.md, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   bellDot: { position: 'absolute', top: 10, right: 11, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.danger, borderWidth: 1.5, borderColor: colors.surface },
   hero: { borderRadius: radius.xl, padding: 20, backgroundColor: colors.primaryDark, overflow: 'hidden' },
-  heroGlow: { position: 'absolute', top: -58, right: -38, width: 168, height: 168, borderRadius: 84, backgroundColor: 'rgba(201,226,101,0.10)' },
+  heroGlow: { position: 'absolute', top: -58, right: -38, width: 168, height: 168, borderRadius: 84, backgroundColor: 'rgba(132,144,172,0.10)' },
   heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   eye: { width: 36, height: 36, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },
   heroAmount: { flexDirection: 'row', alignItems: 'baseline', gap: 7, marginTop: 6 },
@@ -336,7 +336,7 @@ const styles = StyleSheet.create({
   catName: { flex: 1 },
   catPct: { width: 36, textAlign: 'right' },
   insight: { backgroundColor: colors.text, borderRadius: 20, padding: 17, flexDirection: 'row', gap: 13 },
-  insightIcon: { width: 34, height: 34, borderRadius: 12, backgroundColor: 'rgba(201,226,101,0.16)', alignItems: 'center', justifyContent: 'center' },
+  insightIcon: { width: 34, height: 34, borderRadius: 12, backgroundColor: 'rgba(132,144,172,0.16)', alignItems: 'center', justifyContent: 'center' },
   insightBody: { flex: 1, alignItems: 'flex-start' },
   insightText: { fontFamily: fonts.medium, fontSize: 13.5, lineHeight: 20, color: 'rgba(255,255,255,0.92)' },
   insightBtn: { marginTop: 10, backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: 9, paddingHorizontal: 13, minHeight: 36, justifyContent: 'center' },

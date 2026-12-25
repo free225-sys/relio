@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
   icon: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1, minWidth: 0, gap: 2 },
   right: { alignItems: 'flex-end', gap: 3 },
-  create: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, minHeight: 52, borderRadius: 16, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(27,94,67,0.35)', backgroundColor: colors.primaryTint },
+  create: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, minHeight: 52, borderRadius: 16, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(77,91,122,0.35)', backgroundColor: colors.primaryTint },
   empty: { alignItems: 'center', gap: 8, backgroundColor: colors.surface, borderRadius: 20, borderWidth: 1, borderColor: colors.border, padding: 22 },
   emptyIcon: { width: 64, height: 64, borderRadius: 22, backgroundColor: colors.primaryTint, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
   center: { textAlign: 'center' },

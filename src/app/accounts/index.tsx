@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
   list: { paddingVertical: 4 },
   note: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: colors.primaryTint, borderRadius: radius.md, padding: 12 },
   noteText: { flex: 1, lineHeight: 18 },
-  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(20,24,26,0.35)' },
+  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(19,27,43,0.35)' },
   sheet: { maxHeight: '90%', flexGrow: 0, backgroundColor: colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24 },
   sheetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.lg },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: spacing.lg },
