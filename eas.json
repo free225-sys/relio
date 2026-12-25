@@ -10,6 +10,10 @@
     },
     "production": {
       "environment": "production",
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://vzydumcwvkmzxlbqwrvp.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_bWTqoNcsB-yNt6IcxZV_gg_8AGXOr-C"
+      },
       "autoIncrement": true,
       "android": { "buildType": "app-bundle" }
     }
