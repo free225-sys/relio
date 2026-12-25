@@ -5,7 +5,7 @@
 
 ## Décisions de Relais IT ou du juriste
 
-1. Délai de réponse aux demandes et délai de suppression par e-mail (aucun n'a été décidé).
+1. ~~Délais~~ : réponse et suppression par e-mail sous 30 jours maximum (décidé par Relais IT le 2026-12-25). À respecter dans les faits.
 2. Durée de conservation des e-mails échangés avec les utilisateurs.
 3. Personnes habilitées à accéder à la base de production.
 4. Fondements juridiques, formalités ARTCI, hébergement hors de Côte d'Ivoire, contrats avec Supabase et Hostinger.
