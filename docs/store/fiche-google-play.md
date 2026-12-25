@@ -2,8 +2,8 @@
 
 Langue par défaut : français (fr-FR). Catégorie : **Finance**. Public : **18 ans et plus**.
 E-mail de contact : contact@relaisit.com · Site : https://relaisit.com
-Politique de confidentialité : https://relaisit.com/relio/confidentialite (page `politique-confidentialite.html`)
-Suppression du compte (lien web exigé par Google) : https://relaisit.com/relio/suppression-compte (page `suppression-compte.html`)
+Politique de confidentialité : https://relaisit.com/relio/confidentialite (**pas encore en ligne** : dépôt relaisit, PR n° 2)
+Suppression du compte (lien web exigé par Google) : https://relaisit.com/relio/suppression-compte (**pas encore en ligne** : même PR)
 
 ## Nom de l'appli (30 caractères max.)
 
@@ -59,7 +59,7 @@ Première version de RELIO : saisie hors ligne, comptes, budgets, objectifs d'é
 |---|---|---|
 | Icône | 512 × 512 PNG | `assets/store/icon-512.png` |
 | Image de présentation | 1 024 × 500 PNG | `assets/store/feature-graphic.png` |
-| Captures téléphone | 2 à 8, 1 080 × 1 920 ou plus | à faire sur le téléphone : accueil, saisie, transactions, budgets, objectifs, analyse |
+| Captures téléphone | 2 à 8, 1 080 × 1 920 ou plus | essais fictifs dans `assets/store/captures-test/`, à refaire sur Android : accueil, saisie, transactions, budgets, objectifs, analyse |
 
 ## Accès pour l'équipe de revue Google
 

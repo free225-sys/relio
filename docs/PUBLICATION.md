@@ -6,8 +6,8 @@ politique de confidentialité publiée **sur relaisit.com**.
 
 ## État au 2026-12-07
 
-- **Compte développeur Google Play** : aucun n'existe encore (aucun formulaire soumis, aucun paiement).
-  Propriétaire recommandé : le compte Google contact@relaisit.com (domaine de l'entreprise).
+- **Compte développeur Google Play** : compte Organisation « Relais IT » créé avec contact@relaisit.com,
+  inscription payée, site validé (signalé le 2026-12-25). Ne pas créer de second compte ni de profil de paiement.
 - **D-U-N-S** : demande déposée le 2026-12-02 via Dun & Bradstreet Afrique (dnbsame.com), procédure
   standard gratuite ; informations complémentaires envoyées le 2026-12-06. **Numéro attribué le 2026-12-18**, dossier clôturé
   (numéro conservé par Relais IT, non versionné ici).
@@ -18,12 +18,12 @@ politique de confidentialité publiée **sur relaisit.com**.
 
 | # | Étape | Qui | État |
 |---|---|---|---|
-| 1 | Créer le compte développeur Google Play « Organisation » Relais IT avec contact@relaisit.com (25 $, vérification d'identité) | Wilkam | À faire : D-U-N-S attribué le 2026-12-18 |
+| 1 | Créer le compte développeur Google Play « Organisation » Relais IT avec contact@relaisit.com (25 $, vérification d'identité) | Wilkam | Compte créé et payé ; identité du représentant en examen chez Google, puis téléphones à valider. « Créer une application » encore désactivé |
 | 2 | Créer le projet Supabase `relio-prod` (région Paris) ; saisir soi-même le mot de passe de la base | Wilkam | Créé le 2026-12-25 (organisation Supabase « ubani », Pro) |
 | 3 | Appliquer les migrations 0001 → 0003 et `seed.sql` sur relio-prod ; réglages Auth (code à 6 chiffres, mot de passe ≥ 8, confirmation par e-mail) | Wilkam + Claude | Fait le 2026-12-25 |
 | 4 | Brancher le serveur d'e-mails Relais IT (SMTP Hostinger) sur relio-prod ; mot de passe de la boîte saisi par Wilkam | Claude + Wilkam | Fait le 2026-12-25 |
 | 5 | Renseigner l'URL et la clé publique de relio-prod dans `eas.json` (profil production) | Claude | Fait le 2026-12-25 |
-| 6 | Mettre en ligne `docs/store/politique-confidentialite.html` et `suppression-compte.html` sur relaisit.com/relio/ | Wilkam (site) | À faire |
+| 6 | Mettre en ligne les pages confidentialité et suppression du compte sur relaisit.com/relio/ | Wilkam (site) | Projet prêt (dépôt relaisit, PR n° 2), non validé. Bloqué : la source du site en ligne n'est pas dans ce dépôt |
 | 7 | Faire relire conditions d'utilisation et politique de confidentialité par un juriste (loi 2013-450, ARTCI) | Relais IT | À faire |
 | 8 | Créer la fiche RELIO dans la Play Console avec `docs/store/fiche-google-play.md`, l'icône et l'image de présentation (`assets/store/`) | Claude (navigateur) | Après 1 |
 | 9 | Captures d'écran : 4 à 8 sur le téléphone (accueil, saisie, transactions, budgets, objectifs, analyse), avec des données de démonstration | Wilkam | À faire |
