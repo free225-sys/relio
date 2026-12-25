@@ -1,7 +1,7 @@
 # RELIO — points à relire avant publication
 
 État au 2026-12-25. **Aucun texte n'est validé juridiquement.** Pages proposées (non publiées) :
-[PR relaisit n° 2](https://github.com/free225-sys/relaisit/pull/2).
+[PR relaisit n° 3](https://github.com/free225-sys/relaisit/pull/3).
 
 ## Décisions de Relais IT ou du juriste
 

@@ -23,7 +23,7 @@ politique de confidentialité publiée **sur relaisit.com**.
 | 3 | Appliquer les migrations 0001 → 0003 et `seed.sql` sur relio-prod ; réglages Auth (code à 6 chiffres, mot de passe ≥ 8, confirmation par e-mail) | Wilkam + Claude | Fait le 2026-12-25 |
 | 4 | Brancher le serveur d'e-mails Relais IT (SMTP Hostinger) sur relio-prod ; mot de passe de la boîte saisi par Wilkam | Claude + Wilkam | Fait le 2026-12-25 |
 | 5 | Renseigner l'URL et la clé publique de relio-prod dans `eas.json` (profil production) | Claude | Fait le 2026-12-25 |
-| 6 | Mettre en ligne les pages confidentialité et suppression du compte sur relaisit.com/relio/ | Wilkam (site) | Projet prêt (dépôt relaisit, PR n° 2), non validé. Bloqué : la source du site en ligne n'est pas dans ce dépôt |
+| 6 | Mettre en ligne les pages confidentialité et suppression du compte sur relaisit.com/relio/ | Wilkam (site) | Projet prêt (dépôt relaisit, PR n° 3), non validé. Source du site récupérée d'Emergent (branche emergent-en-ligne) ; textes à relire |
 | 7 | Faire relire conditions d'utilisation et politique de confidentialité par un juriste (loi 2013-450, ARTCI) | Relais IT | À faire |
 | 8 | Créer la fiche RELIO dans la Play Console avec `docs/store/fiche-google-play.md`, l'icône et l'image de présentation (`assets/store/`) | Claude (navigateur) | Après 1 |
 | 9 | Captures d'écran : 4 à 8 sur le téléphone (accueil, saisie, transactions, budgets, objectifs, analyse), avec des données de démonstration | Wilkam | À faire |

@@ -2,7 +2,7 @@
 
 Langue par défaut : français (fr-FR). Catégorie : **Finance**. Public : **18 ans et plus**.
 E-mail de contact : contact@relaisit.com · Site : https://relaisit.com
-Politique de confidentialité : https://relaisit.com/relio/confidentialite (**pas encore en ligne** : dépôt relaisit, PR n° 2)
+Politique de confidentialité : https://relaisit.com/relio/confidentialite (**pas encore en ligne** : dépôt relaisit, PR n° 3)
 Suppression du compte (lien web exigé par Google) : https://relaisit.com/relio/suppression-compte (**pas encore en ligne** : même PR)
 
 ## Nom de l'appli (30 caractères max.)
