@@ -19,8 +19,8 @@ politique de confidentialité publiée **sur relaisit.com**.
 |---|---|---|---|
 | 1 | Créer le compte développeur Google Play « Organisation » Relais IT avec contact@relaisit.com (25 $, vérification d'identité) | Wilkam | En attente du D-U-N-S |
 | 2 | Créer le projet Supabase `relio-prod` (région Paris) ; saisir soi-même le mot de passe de la base | Wilkam | Créé le 2026-12-25 (organisation Supabase « ubani », Pro) |
-| 3 | Appliquer les migrations 0001 → 0003 et `seed.sql` sur relio-prod ; réglages Auth (code à 6 chiffres, mot de passe ≥ 8, confirmation par e-mail) | Wilkam + Claude | Migrations et catégories : fait le 2026-12-25. Réglages Auth : à faire |
-| 4 | Brancher le serveur d'e-mails Relais IT (SMTP Hostinger) sur relio-prod ; mot de passe de la boîte saisi par Wilkam | Claude + Wilkam | Après 2 |
+| 3 | Appliquer les migrations 0001 → 0003 et `seed.sql` sur relio-prod ; réglages Auth (code à 6 chiffres, mot de passe ≥ 8, confirmation par e-mail) | Wilkam + Claude | Fait le 2026-12-25 |
+| 4 | Brancher le serveur d'e-mails Relais IT (SMTP Hostinger) sur relio-prod ; mot de passe de la boîte saisi par Wilkam | Claude + Wilkam | Fait le 2026-12-25 |
 | 5 | Renseigner l'URL et la clé publique de relio-prod dans `eas.json` (profil production) | Claude | Fait le 2026-12-25 |
 | 6 | Mettre en ligne `docs/store/politique-confidentialite.html` et `suppression-compte.html` sur relaisit.com/relio/ | Wilkam (site) | À faire |
 | 7 | Faire relire conditions d'utilisation et politique de confidentialité par un juriste (loi 2013-450, ARTCI) | Relais IT | À faire |

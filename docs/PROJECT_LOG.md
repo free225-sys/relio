@@ -492,4 +492,9 @@ DEV` unlocks first application. Do not merge PR #1 or start Lot 1.
 - Avant exécution : même SQL et `integrity_rls.sql` passés sur un PostgreSQL 16 local jetable (Auth simulée).
 - Vérifié sur relio-prod avec la clé publique, sans connexion : lecture refusée sur les 9 tables et les
   2 vues, appel de `delete_my_account()` refusé.
-- Reste : réglages Auth, SMTP, inscription réelle et isolation entre deux comptes réels.
+- Réglages Auth et SMTP saisis par Wilkam. Vérifié : mot de passe ≥ 8, confirmation par e-mail exigée,
+  e-mails d'inscription et de réinitialisation reçus.
+- Inscription réelle par l'API avec le code à 6 chiffres : profil créé, 17 catégories, compte, dépense, solde,
+  révision, et refus attendus (écriture pour autrui, DELETE, catégorie système, catégorie incohérente) : 11/11.
+- `delete_my_account()` : compte de test supprimé, plus aucune donnée ni utilisateur.
+- Reste : saisie du code de réinitialisation dans l'appli de production, isolation entre deux comptes réels.
