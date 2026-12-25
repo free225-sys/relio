@@ -482,3 +482,14 @@ DEV` unlocks first application. Do not merge PR #1 or start Lot 1.
 - Category colours stay distinct (needed to tell them apart); green ones moved to slate, Factures
   to night.
 - `metro.config.js`: `.wasm` asset for the expo-sqlite web preview. Version 0.7.0.
+
+## 2026-12-25 — Base de production relio-prod installée
+
+- Projet Supabase `relio-prod` (`vzydumcwvkmzxlbqwrvp`) créé par Wilkam ; profil EAS `production` branché dessus.
+- Migrations 0001 → 0003 et `seed.sql` exécutés en une transaction dans le SQL Editor par Wilkam
+  (résultat : 9 tables, 9 avec RLS, 17 catégories). Le registre des migrations Supabase est donc vide :
+  ne pas lancer `supabase db push` sans marquer d'abord 0001 à 0003 comme appliquées.
+- Avant exécution : même SQL et `integrity_rls.sql` passés sur un PostgreSQL 16 local jetable (Auth simulée).
+- Vérifié sur relio-prod avec la clé publique, sans connexion : lecture refusée sur les 9 tables et les
+  2 vues, appel de `delete_my_account()` refusé.
+- Reste : réglages Auth, SMTP, inscription réelle et isolation entre deux comptes réels.
