@@ -6,7 +6,7 @@
 ## Décisions de Relais IT ou du juriste
 
 1. ~~Délais~~ : réponse et suppression par e-mail sous 30 jours maximum (décidé par Relais IT le 2026-12-25). À respecter dans les faits.
-2. Durée de conservation des e-mails échangés avec les utilisateurs.
+2. E-mails échangés avec les utilisateurs : conservés 12 mois après le dernier échange (choisi par Relais IT le 2026-12-27) ; **à confirmer par le juriste**.
 3. Personnes habilitées à accéder à la base de production.
 4. Fondements juridiques, formalités ARTCI, hébergement hors de Côte d'Ivoire, contrats avec Supabase et Hostinger.
 5. Sauvegardes et journaux Supabase : contenu et durée, à lire dans le tableau de bord et le contrat.
