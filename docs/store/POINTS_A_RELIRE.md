@@ -19,7 +19,7 @@
 |---|---|
 | Supprimer une **transaction** seule : corrigé le 2026-12-27 (branche `fix/ecarts-confidentialite`). Montant, date, libellé, commerçant et note sont effacés ; un marqueur avec le type, le compte et la catégorie reste jusqu'à la suppression du compte, pour prévenir les autres appareils | Textes du site à ajuster (PR n° 3) |
 | Supprimer seul un compte, un budget, un objectif, un versement, un récurrent ou une catégorie pose seulement `deleted_at` ; le contenu reste sur le serveur jusqu'à la suppression du compte | Absent des textes de l'appli |
-| « Protégées pour que vous seul puissiez les lire » (`settings/privacy.tsx`, `legal.tsx`) | Inexact : un administrateur de la base peut techniquement y accéder |
+| « Vous seul puissiez les lire » (`settings/privacy.tsx`, `legal.tsx`) | Corrigé le 2026-12-27 : l'appli dit qu'une seule personne chez Relais IT peut techniquement accéder à la base |
 | L'export CSV du cache : corrigé le 2026-12-27. Effacé avant un nouvel export, à la déconnexion, à la suppression du compte, au lancement et au retour dans l'appli 10 minutes après le partage | Textes du site à ajuster (PR n° 3) ; à vérifier sur Android |
 | Hostinger achemine les e-mails de codes | Cité dans l'appli depuis le 2026-12-27 |
 | L'export ne couvre que les transactions | Ne pas annoncer un export complet |

@@ -19,7 +19,7 @@ const FACTS: { icon: IconName; title: string; text: string }[] = [
     title: 'Vos finances',
     text: 'Comptes, transactions, budgets, objectifs et paiements récurrents que vous saisissez. RELIO ne se connecte ni à votre banque ni à vos comptes Mobile Money.',
   },
-  { icon: 'cloud-done', title: 'Où elles sont gardées', text: 'Sur votre téléphone et chez Supabase (serveurs en Europe), protégées pour que vous seul puissiez les lire.' },
+  { icon: 'cloud-done', title: 'Où elles sont gardées', text: 'Sur votre téléphone et chez Supabase (serveurs en Europe). Les autres utilisateurs ne peuvent pas les lire. Chez Relais IT, seule la personne qui administre le service peut techniquement y accéder.' },
   { icon: 'notifications-none', title: 'Notifications', text: 'Calculées sur votre téléphone ; aucune donnée n’est envoyée à un service de notification.' },
   { icon: 'block', title: 'Jamais', text: 'Pas de publicité, pas de revente de données, pas de code PIN envoyé au serveur.' },
 ];

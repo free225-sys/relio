@@ -26,7 +26,7 @@ const PRIVACY: [string, string][] = [
   ['Responsable', 'Relais IT, Abidjan (Côte d’Ivoire) — contact@relaisit.com.'],
   ['Données traitées', 'Nom, adresse e-mail, et les données financières que vous saisissez (comptes, transactions, budgets, objectifs, paiements récurrents).'],
   ['Finalité', 'Fournir le service : synchroniser vos données entre vos appareils et calculer vos indicateurs. Aucune publicité, aucune revente, aucun profilage commercial.'],
-  ['Hébergement', 'Supabase, région Europe (Paris). Les données sont protégées pour que seul le titulaire du compte puisse les lire. Le code PIN reste sur le téléphone.'],
+  ['Hébergement', 'Supabase, région Europe (Paris). Des règles d’accès empêchent un utilisateur de lire ou de modifier les données d’un autre. Chez Relais IT, une seule personne, chargée d’administrer le service, peut techniquement accéder à la base. Le code PIN reste sur le téléphone.'],
   ['E-mails', 'Hostinger achemine les e-mails de RELIO, dont les codes de vérification. Il traite à ce titre votre adresse e-mail et le contenu de ces messages.'],
   ['Durée', 'Tant que le compte existe. À la suppression du compte, toutes les données sont effacées.'],
   ['Vos droits', 'Accès, rectification, export (Profil › Export des données) et suppression (Profil › Confidentialité). Pour toute demande : contact@relaisit.com.'],
