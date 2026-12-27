@@ -1,5 +1,4 @@
 import * as Sharing from 'expo-sharing';
-import { File, Paths } from 'expo-file-system';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -10,6 +9,7 @@ import { Banner } from '@/components/form';
 import { Card, Page } from '@/components/page';
 import { useData, useQuery } from '@/data/DataProvider';
 import { exportRows, toCsv } from '@/data/export';
+import { writeExport } from '@/data/exportFiles';
 import { monthLabel } from '@/lib/dates';
 import { colors } from '@/theme/tokens';
 
@@ -48,12 +48,9 @@ export default function ExportScreen() {
     setError(null);
     try {
       const data = await exportRows(db, b.from, b.to);
-      const file = new File(Paths.cache, `RELIO-transactions-${b.slug}.csv`);
-      if (file.exists) file.delete();
-      file.create();
-      await file.write(toCsv(data));
       if (!(await Sharing.isAvailableAsync())) throw new Error('partage');
-      await Sharing.shareAsync(file.uri, { mimeType: 'text/csv', dialogTitle: 'Exporter les transactions', UTI: 'public.comma-separated-values-text' });
+      const uri = await writeExport(b.slug, toCsv(data));
+      await Sharing.shareAsync(uri, { mimeType: 'text/csv', dialogTitle: 'Exporter les transactions', UTI: 'public.comma-separated-values-text' });
     } catch {
       setError('L’export n’a pas pu être partagé. Réessayez.');
     } finally {

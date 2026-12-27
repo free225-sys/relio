@@ -20,8 +20,8 @@ import {
   updateAccount,
   updateTransaction,
 } from '@/data/repo';
-import { budgetOverview, copyPreviousBudgets, deleteBudget, monthInsight, saveBudget, spendingTrend } from '@/data/budgets';
-import { analyse, lastMonths, periodRange, series } from '@/data/analytics';
+import { budgetOverview, budgetStatus, copyPreviousBudgets, deleteBudget, monthInsight, saveBudget, spendingTrend } from '@/data/budgets';
+import { analyse, axisLabels, lastMonths, periodRange, series } from '@/data/analytics';
 import { addContribution, createGoal, deleteContribution, getGoal, listContributions, listGoals, monthlyEffort } from '@/data/goals';
 import { confirmDue, createRecurring, dueRecurring, listRecurring, monthlyTotals, nextDue, skipDue } from '@/data/recurring';
 import { createCategory, deleteCategory, listAllCategories, updateCategory } from '@/data/categories';
@@ -319,6 +319,52 @@ describe('synchronisation', () => {
   });
 });
 
+describe('suppression d’une transaction', () => {
+  const SECRET = { title: 'Clinique', merchant: 'Dr Kouassi', note: 'Analyses' };
+
+  it('efface le contenu sur le téléphone, sur le serveur et sur l’autre appareil', async () => {
+    const phone = await freshDb();
+    const { api, tables } = fakeServer();
+    const wave = await createAccount(phone, USER, { name: 'Wave', account_type: 'mobile_money', opening_balance_minor: 50000 }, id);
+    const t = await createTransaction(phone, USER, { kind: 'expense', amount_minor: 32500, source_account_id: wave.id, category_id: ALIMENTATION, ...SECRET }, id);
+    await drainQueue(phone, api);
+    const other = await freshDb();
+    await pullChanges(other, api);
+    expect(await totalBalance(other)).toBe(17500);
+
+    await deleteTransaction(phone, t.id, id);
+    expect(await drainQueue(phone, api)).toEqual({ sent: 1, retried: 0, conflicts: 0, failed: 0 });
+    await pullChanges(other, api);
+
+    const erased = { title: null, merchant: null, note: null, payment_method: null, amount_minor: 1, occurred_at: '1970-01-01T00:00:00.000Z' };
+    expect(tables.transactions!.get(t.id)).toMatchObject({ ...erased, revision: 2, source_account_id: wave.id, category_id: ALIMENTATION });
+    for (const db of [phone, other]) {
+      expect(await db.first('select * from transactions where id = ?', [t.id])).toMatchObject(erased);
+      expect(await listTransactions(db)).toHaveLength(0);
+      expect(await totalBalance(db)).toBe(50000);
+      expect((await db.all('select payload_json from sync_queue'))).toHaveLength(0);
+    }
+  });
+
+  it('acquitte une suppression dont la réponse s’est perdue', async () => {
+    const db = await freshDb();
+    const { api } = fakeServer();
+    const wave = await createAccount(db, USER, { name: 'Wave', account_type: 'mobile_money', opening_balance_minor: 0 }, id);
+    const t = await createTransaction(db, USER, { kind: 'expense', amount_minor: 900, source_account_id: wave.id, category_id: ALIMENTATION, ...SECRET }, id);
+    await drainQueue(db, api);
+    await deleteTransaction(db, t.id, id);
+    const lossy: RemoteApi = {
+      ...api,
+      update: async (...args) => {
+        await api.update(...args);
+        return { data: null, error: { network: true, message: 'Network request failed' } };
+      },
+    };
+    expect((await drainQueue(db, lossy, () => 0)).retried).toBe(1);
+    expect(await drainQueue(db, api, () => Date.parse('2030-01-01T00:00:00Z'))).toEqual({ sent: 1, retried: 0, conflicts: 0, failed: 0 });
+  });
+});
+
 describe('budgets et accueil', () => {
   const at = (y: number, m: number, d: number) => new Date(y, m, d, 12).toISOString();
 
@@ -350,6 +396,14 @@ describe('budgets et accueil', () => {
     expect(o.global).toMatchObject({ explicit: false, limit: 15000, spent: 14000, pct: 93 });
     expect(o.alerts).toBe(2);
     expect(await monthInsight(db, 2026, 11)).toContain('Transport est dépassé');
+  });
+
+  it('ne dit « dépassé » qu’au-delà de la limite', () => {
+    expect(budgetStatus(10000, 10000, 75)).toEqual({ pct: 100, status: 'attention' });
+    expect(budgetStatus(10000, 10000, 100)).toEqual({ pct: 100, status: 'attention' });
+    expect(budgetStatus(9960, 10000, 75)).toEqual({ pct: 100, status: 'attention' }); // 99,6 % arrondi à 100
+    expect(budgetStatus(10001, 10000, 75)).toEqual({ pct: 100, status: 'depasse' });
+    expect(budgetStatus(7400, 10000, 75).status).toBe('ok');
   });
 
   it('met à jour le budget existant au lieu d’en créer un second, et refuse un revenu', async () => {
@@ -505,6 +559,18 @@ describe('analyse', () => {
     expect(await series(db, '7j', now)).toHaveLength(7);
     expect((await series(db, '6m', now)).map((b) => b.label)).toEqual(['juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.']);
     expect((await lastMonths(db, 4, now)).at(-1)).toEqual({ label: 'déc.', expense: 100000, income: 400000 });
+  });
+
+  it('espace les étiquettes de l’axe sans perdre de barre', () => {
+    const labels = (n: number) => Array.from({ length: n }, (_, i) => String(i));
+    expect(axisLabels([])).toEqual([]);
+    expect(axisLabels(labels(7))).toHaveLength(7);
+    expect(axisLabels(labels(13)).map((l) => l.span)).toEqual([2, 2, 2, 2, 2, 3]);
+    for (let n = 1; n <= 31; n++) {
+      const axis = axisLabels(labels(n));
+      expect(axis.length).toBeLessThanOrEqual(7);
+      expect(axis.reduce((s, l) => s + l.span, 0)).toBe(n);
+    }
   });
 
   it('compare à la période précédente de même longueur', async () => {

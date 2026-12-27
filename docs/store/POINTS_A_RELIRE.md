@@ -17,10 +17,11 @@
 
 | Constat dans le code | Conséquence |
 |---|---|
-| Supprimer un élément seul pose `deleted_at` ; la ligne reste sur le serveur jusqu'à la suppression du compte | Absent des textes de l'appli |
+| Supprimer une **transaction** seule : corrigé le 2026-12-27 (branche `fix/ecarts-confidentialite`). Montant, date, libellé, commerçant et note sont effacés ; un marqueur avec le type, le compte et la catégorie reste jusqu'à la suppression du compte, pour prévenir les autres appareils | Textes du site à ajuster (PR n° 3) |
+| Supprimer seul un compte, un budget, un objectif, un versement, un récurrent ou une catégorie pose seulement `deleted_at` ; le contenu reste sur le serveur jusqu'à la suppression du compte | Absent des textes de l'appli |
 | « Protégées pour que vous seul puissiez les lire » (`settings/privacy.tsx`, `legal.tsx`) | Inexact : un administrateur de la base peut techniquement y accéder |
-| L'export CSV est écrit dans le cache et n'est effacé ni à la déconnexion ni à la suppression du compte (`settings/export.tsx`) | « Effacées de ce téléphone » est inexact ; correction de code conseillée |
-| Hostinger achemine les e-mails de codes | Prestataire absent des textes de l'appli |
+| L'export CSV du cache : corrigé le 2026-12-27. Effacé avant un nouvel export, à la déconnexion, à la suppression du compte, au lancement et au retour dans l'appli 10 minutes après le partage | Textes du site à ajuster (PR n° 3) ; à vérifier sur Android |
+| Hostinger achemine les e-mails de codes | Cité dans l'appli depuis le 2026-12-27 |
 | L'export ne couvre que les transactions | Ne pas annoncer un export complet |
 | La base SQLite locale n'est pas chiffrée par l'appli (espace privé d'Android) | Ne pas annoncer de chiffrement local |
 
@@ -35,4 +36,5 @@ Fonction serveur vérifiée sur relio-prod le 2026-12-25. Reste à refaire sur u
 
 `assets/store/captures-test/` : 6 captures de 1 080 × 2 160, données inventées, sans marque de Mobile Money.
 Elles viennent de l'aperçu web : **à refaire sur Android** pour la fiche.
-Défauts vus : dates tronquées sous le graphique d'Analyse ; « Dépassé » affiché à exactement 100 % du budget.
+Défauts vus puis corrigés le 2026-12-27 : dates tronquées sous le graphique d'Analyse ; « Dépassé » affiché à
+exactement 100 % du budget. Les captures 03 et 04 montrent encore l'ancien affichage.

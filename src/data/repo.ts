@@ -264,8 +264,23 @@ export async function updateTransaction(db: Db, id: string, patch: TransactionPa
   );
 }
 
+/**
+ * Contenu effacé à la suppression, sur le téléphone puis sur le serveur. Il ne reste qu'un
+ * marqueur, nécessaire pour que les autres appareils suppriment aussi la transaction.
+ * Montant et date sont obligatoires en base : ils reçoivent une valeur neutre. Type, compte et
+ * catégorie ne changent pas, sinon le serveur les revaliderait et refuserait un compte archivé.
+ */
+const ERASED_TRANSACTION = {
+  amount_minor: 1,
+  title: null,
+  merchant: null,
+  note: null,
+  payment_method: null,
+  occurred_at: '1970-01-01T00:00:00.000Z',
+} satisfies Partial<Transaction>;
+
 export async function deleteTransaction(db: Db, id: string, newId: NewId): Promise<Transaction> {
-  return mutate<Transaction>(db, 'transactions', id, () => ({ deleted_at: nowIso() }), 'soft_delete', newId);
+  return mutate<Transaction>(db, 'transactions', id, () => ({ ...ERASED_TRANSACTION, deleted_at: nowIso() }), 'soft_delete', newId);
 }
 
 export async function duplicateTransaction(db: Db, id: string, newId: NewId): Promise<Transaction> {

@@ -40,7 +40,8 @@ export type BudgetStatus = 'ok' | 'attention' | 'depasse';
 
 export function budgetStatus(spent: number, limit: number, threshold: number): { pct: number; status: BudgetStatus } {
   const pct = limit > 0 ? Math.round((spent / limit) * 100) : 0;
-  const status: BudgetStatus = pct >= 100 ? 'depasse' : pct >= threshold ? 'attention' : 'ok';
+  // « Dépassé » compare les montants : un budget consommé à 100 % pile n'est pas dépassé.
+  const status: BudgetStatus = limit > 0 && spent > limit ? 'depasse' : pct >= threshold ? 'attention' : 'ok';
   return { pct, status };
 }
 

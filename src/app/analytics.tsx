@@ -8,7 +8,7 @@ import { Bar } from '@/components/Bar';
 import { Chip } from '@/components/Chip';
 import { Icon, type IconName } from '@/components/Icon';
 import { Card, Page } from '@/components/page';
-import { PERIODS, analyse, lastMonths, series, type Bucket, type Period } from '@/data/analytics';
+import { PERIODS, analyse, axisLabels, lastMonths, series, type Bucket, type Period } from '@/data/analytics';
 import { monthInsight } from '@/data/budgets';
 import { useQuery } from '@/data/DataProvider';
 import { formatAmount, formatMoney, formatSigned } from '@/lib/format';
@@ -171,7 +171,8 @@ function ChangeChip({ pct }: { pct: number }) {
 function Bars({ data, keys, tall = false, showValues = false }: { data: Bucket[]; keys: ('income' | 'expense')[]; tall?: boolean; showValues?: boolean }) {
   const max = Math.max(1, ...data.flatMap((b) => keys.map((k) => b[k])));
   const height = tall ? 140 : 96;
-  const every = data.length > 14 ? Math.ceil(data.length / 6) : 1;
+  const axis = axisLabels(data.map((b) => b.label));
+  const grouped = axis.length < data.length;
   return (
     <View accessibilityLabel={data.map((b) => `${b.label} : ${keys.map((k) => `${k === 'income' ? 'revenus' : 'dépenses'} ${formatAmount(b[k])}`).join(', ')}`).join(' ; ')}>
       <View style={[styles.bars, { height }]}>
@@ -186,10 +187,10 @@ function Bars({ data, keys, tall = false, showValues = false }: { data: Bucket[]
           </View>
         ))}
       </View>
-      <View style={styles.labels}>
-        {data.map((b, i) => (
-          <AppText key={i} variant="caption" color={colors.textSecondary} style={styles.label} numberOfLines={1}>
-            {i % every === 0 ? b.label : ''}
+      <View style={[styles.labels, grouped && styles.labelsGrouped]}>
+        {axis.map((l, i) => (
+          <AppText key={i} variant="caption" color={colors.textSecondary} style={[styles.label, grouped && { flex: l.span, textAlign: 'left' }]} numberOfLines={1}>
+            {l.label}
           </AppText>
         ))}
       </View>
@@ -244,6 +245,7 @@ const styles = StyleSheet.create({
   group: { flex: 1, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: 2, height: '100%' },
   bar: { flex: 1, maxWidth: 26, borderTopLeftRadius: 4, borderTopRightRadius: 4 },
   labels: { flexDirection: 'row', gap: 3, marginTop: 5 },
+  labelsGrouped: { gap: 0 },
   label: { flex: 1, textAlign: 'center', fontSize: 10.5 },
   legend: { flexDirection: 'row', gap: 16 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },

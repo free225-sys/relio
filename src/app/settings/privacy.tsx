@@ -13,7 +13,7 @@ import { colors } from '@/theme/tokens';
 const CONFIRM_WORD = 'SUPPRIMER';
 
 const FACTS: { icon: IconName; title: string; text: string }[] = [
-  { icon: 'person-outline', title: 'Votre compte', text: 'Nom et adresse e-mail, pour vous connecter et vous envoyer les codes.' },
+  { icon: 'person-outline', title: 'Votre compte', text: 'Nom et adresse e-mail, pour vous connecter et vous envoyer les codes. Hostinger achemine ces e-mails.' },
   {
     icon: 'account-balance-wallet',
     title: 'Vos finances',

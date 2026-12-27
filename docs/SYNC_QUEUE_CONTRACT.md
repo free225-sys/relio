@@ -126,6 +126,12 @@ A transfer is one `transactions` row, one local mutation, and one sync operation
 ## 10. Soft deletion
 Mobile deletion sets `deleted_at` and increments revision. The tombstone remains syncable.
 
+For `transactions`, the same mutation also erases the content: `title`, `merchant`, `note` and
+`payment_method` become null, `amount_minor` becomes 1 and `occurred_at` becomes 1970-01-01 (both
+are required). `kind`, currency, account and category links stay unchanged, because changing them
+would trigger link validation and fail on an archived account. What remains is a marker that lets
+other devices apply the deletion; it is removed with the account.
+
 ## 11. Retry policy
 Auto-retry network/timeouts/5xx using exponential backoff with jitter.
 

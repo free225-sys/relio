@@ -17,6 +17,7 @@ import {
   type PinRecord,
 } from '@/auth/pin';
 import { normalizeEmail } from '@/auth/validation';
+import { purgeExports, purgeOldExports } from '@/data/exportFiles';
 import { secureStorage } from '@/lib/secureStorage';
 import { supabase } from '@/lib/supabase';
 
@@ -145,11 +146,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // Exports CSV oubliés dans le cache : effacés au lancement et au retour dans l'appli.
   // Arrière-plan : rafraîchissement de session suspendu, verrouillage après le délai choisi.
   useEffect(() => {
+    purgeOldExports();
     const onChange = (state: AppStateStatus) => {
       if (state === 'active') {
         supabase?.auth.startAutoRefresh();
+        purgeOldExports();
         const since = backgroundSince.current;
         backgroundSince.current = null;
         if (since !== null && Date.now() - since >= lockDelayRef.current) setLocked(true);
@@ -306,7 +310,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   /**
    * Déconnexion dans l'ordre de la stratégie de stockage (§8) : déconnexion Supabase
-   * tentée, puis effacement local du PIN, de la biométrie et des tentatives,
+   * tentée, puis effacement local du PIN, de la biométrie, des tentatives et des exports CSV,
    * même si le serveur ne répond pas.
    */
   const signOut = useCallback(async () => {
@@ -315,6 +319,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       // La session locale est effacée ci-dessous quoi qu'il arrive.
     }
+    purgeExports();
     await Promise.all([
       secureStorage.removeItem(KEY_PIN),
       secureStorage.removeItem(KEY_PIN_ATTEMPTS),

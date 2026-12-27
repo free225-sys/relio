@@ -498,3 +498,14 @@ DEV` unlocks first application. Do not merge PR #1 or start Lot 1.
   révision, et refus attendus (écriture pour autrui, DELETE, catégorie système, catégorie incohérente) : 11/11.
 - `delete_my_account()` : compte de test supprimé, plus aucune donnée ni utilisateur.
 - Reste : saisie du code de réinitialisation dans l'appli de production, isolation entre deux comptes réels.
+
+## 2026-12-27 — Écarts entre l'appli et ses textes corrigés
+
+- Suppression d'une transaction : le contenu est effacé localement et sur le serveur dans la même mutation
+  (`SYNC_QUEUE_CONTRACT.md` §10). Aucune migration. Les transactions supprimées avant cette version ne sont pas
+  nettoyées ; relio-prod n'a pas encore d'utilisateur.
+- Export CSV effacé du cache (`src/data/exportFiles.ts`), Hostinger cité dans l'appli, étiquettes d'axe
+  lisibles dans Analyse, « Dépassé » seulement au-delà de la limite.
+- Vérifié : 126 tests, types, lint ; effacement accepté par les migrations 0001 à 0003 sur un PostgreSQL 16
+  jetable, y compris avec un compte archivé ; écrans vus dans l'aperçu web avec des données fictives.
+- Reste : partage puis effacement du CSV, et suppression d'une transaction, sur un téléphone Android.

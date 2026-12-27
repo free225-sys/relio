@@ -72,6 +72,22 @@ export async function series(db: Db, period: Period, now: Date = new Date()): Pr
   return out;
 }
 
+/**
+ * Étiquettes de l'axe : au plus `max`, chacune sur la largeur de plusieurs barres pour ne pas
+ * être tronquée. Les dernières barres, trop peu nombreuses pour une étiquette, élargissent la précédente.
+ */
+export function axisLabels(labels: string[], max = 7): { label: string; span: number }[] {
+  const every = Math.max(1, Math.ceil(labels.length / max));
+  const out: { label: string; span: number }[] = [];
+  for (let i = 0; i < labels.length; i += every) {
+    const span = Math.min(every, labels.length - i);
+    const last = out[out.length - 1];
+    if (last && span < every) last.span += span;
+    else out.push({ label: labels[i]!, span });
+  }
+  return out;
+}
+
 /** Revenus et dépenses des 4 derniers mois calendaires (mois en cours compris). */
 export async function lastMonths(db: Db, count = 4, now: Date = new Date()): Promise<Bucket[]> {
   const out: Bucket[] = [];
