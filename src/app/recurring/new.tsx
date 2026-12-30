@@ -1,12 +1,13 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { Banner, TextField } from '@/components/form';
+import { FormScroll } from '@/components/FormScroll';
 import { Icon } from '@/components/Icon';
 import { useData, useQuery } from '@/data/DataProvider';
 import type { Frequency } from '@/data/model';
@@ -105,8 +106,8 @@ export default function RecurringFormScreen() {
     ]);
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.screen, { paddingBottom: insets.bottom + 12 }]}>
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+    <View style={[styles.screen, { paddingBottom: insets.bottom + 12 }]}>
+      <FormScroll contentContainerStyle={styles.scroll}>
         <View style={styles.header}>
           <AppText variant="title" accessibilityRole="header" style={styles.flex}>
             {id ? 'Paiement récurrent' : 'Nouveau paiement récurrent'}
@@ -197,9 +198,9 @@ export default function RecurringFormScreen() {
         )}
         {error && <Banner tone="error" text={error} />}
         {existing && <Button label="Supprimer ce paiement" variant="danger" onPress={remove} />}
-      </ScrollView>
+      </FormScroll>
       <Button label={busy ? 'Enregistrement…' : 'Enregistrer'} disabled={!ready} loading={busy} onPress={save} style={styles.save} />
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 

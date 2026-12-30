@@ -7,6 +7,7 @@ import { useFonts } from 'expo-font';
 import { SplashScreen, Stack, router, usePathname, type Href, type NativeStackNavigationOptions } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
@@ -74,40 +75,42 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <AuthProvider>
-        <DataProvider>
-          <StatusBar style="dark" />
-          <AccessGate />
-          <NotificationRunner />
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: colors.background },
-            }}>
-            <Stack.Screen name="index" />
-            <Stack.Screen name="(auth)" />
-            <Stack.Screen name="(tabs)" />
+      <KeyboardProvider>
+        <AuthProvider>
+          <DataProvider>
+            <StatusBar style="dark" />
+            <AccessGate />
+            <NotificationRunner />
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: { backgroundColor: colors.background },
+              }}>
+              <Stack.Screen name="index" />
+              <Stack.Screen name="(auth)" />
+              <Stack.Screen name="(tabs)" />
 
-            {/* Feuilles de saisie */}
-            <Stack.Screen
-              name="add/index"
-              options={{
-                presentation: 'formSheet',
-                sheetAllowedDetents: [0.45],
-                sheetCornerRadius: 24,
-              }}
-            />
-            <Stack.Screen name="add/expense" options={sheet} />
-            <Stack.Screen name="add/income" options={sheet} />
-            <Stack.Screen name="add/transfer" options={sheet} />
-            <Stack.Screen name="transactions/filters" options={sheet} />
-            <Stack.Screen name="budgets/edit" options={sheet} />
-            <Stack.Screen name="goals/new" options={sheet} />
-            <Stack.Screen name="recurring/new" options={sheet} />
-          </Stack>
-          <DataErrorBanner />
-        </DataProvider>
-      </AuthProvider>
+              {/* Feuilles de saisie */}
+              <Stack.Screen
+                name="add/index"
+                options={{
+                  presentation: 'formSheet',
+                  sheetAllowedDetents: [0.45],
+                  sheetCornerRadius: 24,
+                }}
+              />
+              <Stack.Screen name="add/expense" options={sheet} />
+              <Stack.Screen name="add/income" options={sheet} />
+              <Stack.Screen name="add/transfer" options={sheet} />
+              <Stack.Screen name="transactions/filters" options={sheet} />
+              <Stack.Screen name="budgets/edit" options={sheet} />
+              <Stack.Screen name="goals/new" options={sheet} />
+              <Stack.Screen name="recurring/new" options={sheet} />
+            </Stack>
+            <DataErrorBanner />
+          </DataProvider>
+        </AuthProvider>
+      </KeyboardProvider>
     </SafeAreaProvider>
   );
 }

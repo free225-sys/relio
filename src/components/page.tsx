@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
+import { FormScroll } from '@/components/FormScroll';
 import { Icon, type IconName } from '@/components/Icon';
 import { useData } from '@/data/DataProvider';
 import { colors, minTouch, radius, spacing } from '@/theme/tokens';
@@ -12,9 +13,8 @@ import { colors, minTouch, radius, spacing } from '@/theme/tokens';
 export function Page({ title, children, right, tab = false }: { title: string; children: ReactNode; right?: ReactNode; tab?: boolean }) {
   const insets = useSafeAreaInsets();
   return (
-    <ScrollView
+    <FormScroll
       style={styles.page}
-      keyboardShouldPersistTaps="handled"
       contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.md, paddingBottom: insets.bottom + 32 }]}>
       <View style={styles.header}>
         {!tab && (
@@ -32,7 +32,7 @@ export function Page({ title, children, right, tab = false }: { title: string; c
         {right}
       </View>
       {children}
-    </ScrollView>
+    </FormScroll>
   );
 }
 

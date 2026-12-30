@@ -1,11 +1,13 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useKeyboardState } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Banner, TextField } from '@/components/form';
+import { FormScroll } from '@/components/FormScroll';
 import { Icon } from '@/components/Icon';
 import { Keypad } from '@/components/Keypad';
 import { useData, useQuery } from '@/data/DataProvider';
@@ -99,11 +101,14 @@ export function TransactionForm({ kind, existing }: { kind: TransactionKind; exi
     }
   };
 
+  // Le pavé des montants cède sa place au clavier : sinon il recouvrirait les champs de détail.
+  const typing = useKeyboardState((k) => k.isVisible);
+
   const noAccount = accounts && accounts.length === 0;
 
   return (
     <View style={[styles.screen, { paddingBottom: insets.bottom + 12 }]}>
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+      <FormScroll contentContainerStyle={styles.scroll}>
         <View style={styles.header}>
           <AppText variant="title" accessibilityRole="header">
             {existing ? TITLES[kind].edit : TITLES[kind].create}
@@ -205,9 +210,9 @@ export function TransactionForm({ kind, existing }: { kind: TransactionKind; exi
             <TextField label="Note" icon="notes" placeholder="Facultatif" value={note} onChangeText={setNote} multiline />
           </View>
         )}
-      </ScrollView>
+      </FormScroll>
 
-      <Keypad value={amount} onChange={setAmount} />
+      {!typing && <Keypad value={amount} onChange={setAmount} />}
       <Button label={busy ? 'Enregistrement…' : TITLES[kind].save} disabled={!ready} loading={busy} onPress={save} style={styles.save} />
     </View>
   );

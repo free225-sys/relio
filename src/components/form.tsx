@@ -1,10 +1,7 @@
 import { router } from 'expo-router';
 import { forwardRef, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import {
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   TextInput,
   View,
@@ -14,6 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
 import { BrandMark } from '@/components/BrandMark';
+import { FormScroll } from '@/components/FormScroll';
 import { Icon, type IconName } from '@/components/Icon';
 import { colors, fonts, minTouch, radius, spacing } from '@/theme/tokens';
 
@@ -24,26 +22,23 @@ export type TextInputRef = ComponentRef<typeof TextInput>;
 export function AuthScreen({ children, back = false, footer = true }: { children: ReactNode; back?: boolean; footer?: boolean }) {
   const insets = useSafeAreaInsets();
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView
-        style={styles.authScreen}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[styles.authContent, { paddingTop: insets.top + 14, paddingBottom: insets.bottom + 28 }]}>
-        {back && <BackButton />}
-        {children}
-        {footer && (
-          <>
-            <View style={styles.flex} />
-            <AppText variant="caption" color={colors.textSecondary} style={styles.footer}>
-              <AppText variant="caption" color={colors.textStrong} style={styles.footerBrand}>
-                RELIO
-              </AppText>{' '}
-              · Une application Relais IT
-            </AppText>
-          </>
-        )}
-      </ScrollView>
-    </KeyboardAvoidingView>
+    <FormScroll
+      style={styles.authScreen}
+      contentContainerStyle={[styles.authContent, { paddingTop: insets.top + 14, paddingBottom: insets.bottom + 28 }]}>
+      {back && <BackButton />}
+      {children}
+      {footer && (
+        <>
+          <View style={styles.flex} />
+          <AppText variant="caption" color={colors.textSecondary} style={styles.footer}>
+            <AppText variant="caption" color={colors.textStrong} style={styles.footerBrand}>
+              RELIO
+            </AppText>{' '}
+            · Une application Relais IT
+          </AppText>
+        </>
+      )}
+    </FormScroll>
   );
 }
 
@@ -171,30 +166,34 @@ export function CodeInput({
       <AppText variant="label" color={colors.textStrong}>
         {label}
       </AppText>
-      <Pressable accessibilityRole="none" onPress={() => input.current?.focus()} style={styles.codeRow}>
-        {Array.from({ length }, (_, i) => (
-          <View
-            key={i}
-            style={[
-              styles.codeBox,
-              { borderColor: error ? colors.danger : i === value.length ? colors.primary : colors.borderStrong },
-            ]}>
-            <AppText style={styles.codeDigit}>{value[i] ?? ''}</AppText>
-          </View>
-        ))}
-      </Pressable>
-      <TextInput
-        ref={input}
-        value={value}
-        onChangeText={(t) => onChange(t.replace(/\D/g, '').slice(0, length))}
-        keyboardType="number-pad"
-        textContentType="oneTimeCode"
-        autoComplete="one-time-code"
-        maxLength={length}
-        autoFocus
-        accessibilityLabel={label}
-        style={styles.hiddenInput}
-      />
+      <View>
+        <Pressable accessibilityRole="none" onPress={() => input.current?.focus()} style={styles.codeRow}>
+          {Array.from({ length }, (_, i) => (
+            <View
+              key={i}
+              style={[
+                styles.codeBox,
+                { borderColor: error ? colors.danger : i === value.length ? colors.primary : colors.borderStrong },
+              ]}>
+              <AppText style={styles.codeDigit}>{value[i] ?? ''}</AppText>
+            </View>
+          ))}
+        </Pressable>
+        <TextInput
+          ref={input}
+          value={value}
+          onChangeText={(t) => onChange(t.replace(/\D/g, '').slice(0, length))}
+          keyboardType="number-pad"
+          textContentType="oneTimeCode"
+          autoComplete="one-time-code"
+          maxLength={length}
+          autoFocus
+          accessibilityLabel={label}
+          pointerEvents="none"
+          caretHidden
+          style={styles.hiddenInput}
+        />
+      </View>
       {error ? (
         <AppText variant="caption" color={colors.danger}>
           {error}
@@ -248,7 +247,8 @@ const styles = StyleSheet.create({
   codeRow: { flexDirection: 'row', gap: 8 },
   codeBox: { flex: 1, height: 54, borderWidth: 1.5, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   codeDigit: { fontFamily: fonts.bold, fontSize: 22, color: colors.text },
-  hiddenInput: { position: 'absolute', opacity: 0, width: 1, height: 1 },
+  // Superposé aux cases : le défilement garde ainsi les cases au-dessus du clavier.
+  hiddenInput: { position: 'absolute', top: 0, left: 0, right: 0, height: 54, opacity: 0 },
   link: { minHeight: minTouch, justifyContent: 'center' },
   footer: { textAlign: 'center', marginTop: spacing.xxl },
   footerBrand: { fontFamily: fonts.extrabold, letterSpacing: 0.4 },

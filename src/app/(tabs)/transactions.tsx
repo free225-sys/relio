@@ -67,6 +67,7 @@ export default function TransactionsScreen() {
       keyExtractor={(t) => t.id}
       stickySectionHeadersEnabled={false}
       keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
       ListHeaderComponent={
         <View style={styles.headerBlock}>
           <View style={styles.titleRow}>

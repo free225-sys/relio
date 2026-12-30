@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
 import { SkeletonList } from '@/components/StatusLayers';
 import { Button } from '@/components/Button';
 import { Banner, TextField } from '@/components/form';
+import { FormScroll } from '@/components/FormScroll';
 import { Icon } from '@/components/Icon';
 import { Card, Page, Row, SyncBadge } from '@/components/page';
 import { useData, useQuery } from '@/data/DataProvider';
@@ -109,7 +110,7 @@ function NewAccountSheet({ visible, onClose }: { visible: boolean; onClose: () =
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.backdrop}>
-        <ScrollView style={styles.sheet} contentContainerStyle={{ padding: spacing.xxl, paddingBottom: insets.bottom + 24 }} keyboardShouldPersistTaps="handled">
+        <FormScroll style={styles.sheet} contentContainerStyle={{ padding: spacing.xxl, paddingBottom: insets.bottom + 24 }}>
           <View style={styles.sheetHeader}>
             <AppText variant="title" accessibilityRole="header">
               Nouveau compte
@@ -146,7 +147,7 @@ function NewAccountSheet({ visible, onClose }: { visible: boolean; onClose: () =
             Le solde actuel devient le solde initial du compte. Il ne pourra plus changer une fois le premier mouvement saisi.
           </AppText>
           <Button label={busy ? 'Enregistrement…' : 'Ajouter le compte'} loading={busy} onPress={save} />
-        </ScrollView>
+        </FormScroll>
       </View>
     </Modal>
   );
@@ -158,7 +159,8 @@ const styles = StyleSheet.create({
   note: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: colors.primaryTint, borderRadius: radius.md, padding: 12 },
   noteText: { flex: 1, lineHeight: 18 },
   backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(19,27,43,0.35)' },
-  sheet: { maxHeight: '90%', flexGrow: 0, backgroundColor: colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24 },
+  // Hauteur fixe : il reste ainsi de la place au-dessus du clavier.
+  sheet: { height: '90%', flexGrow: 0, backgroundColor: colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24 },
   sheetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.lg },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: spacing.lg },
   chip: { borderRadius: radius.pill, borderWidth: 1, borderColor: colors.borderStrong, paddingHorizontal: 14, paddingVertical: 9 },

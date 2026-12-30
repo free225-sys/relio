@@ -1,11 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Banner, TextField } from '@/components/form';
+import { FormScroll } from '@/components/FormScroll';
 import { Icon } from '@/components/Icon';
 import { useData, useQuery } from '@/data/DataProvider';
 import { createGoal, getGoal, monthlyEffort, updateGoal } from '@/data/goals';
@@ -59,8 +60,8 @@ export default function GoalFormScreen() {
   };
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.screen, { paddingBottom: insets.bottom + 12 }]}>
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+    <View style={[styles.screen, { paddingBottom: insets.bottom + 12 }]}>
+      <FormScroll contentContainerStyle={styles.scroll}>
         <View style={styles.header}>
           <AppText variant="title" accessibilityRole="header" style={styles.flex}>
             {id ? 'Modifier l’objectif' : 'Nouvel objectif'}
@@ -125,9 +126,9 @@ export default function GoalFormScreen() {
           </View>
         )}
         {error && <Banner tone="error" text={error} />}
-      </ScrollView>
+      </FormScroll>
       <Button label={busy ? 'Enregistrement…' : id ? 'Enregistrer' : 'Créer l’objectif'} disabled={!ready} loading={busy} onPress={save} style={styles.save} />
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 
