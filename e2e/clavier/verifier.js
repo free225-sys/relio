@@ -1,6 +1,6 @@
 // Ouvre chaque champ de l'appli sur un Android simulé, ouvre le vrai clavier, tape du texte,
 // puis vérifie que le champ est entier et au-dessus du clavier.
-// Usage : node test.js <apk> <dossier de sortie>
+// Usage : node verifier.js <apk> <dossier de sortie>
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');

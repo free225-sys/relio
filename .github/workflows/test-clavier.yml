@@ -83,7 +83,7 @@ jobs:
           profile: ${{ matrix.profil }}
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: node e2e/clavier/serveur.js & sleep 2; node e2e/clavier/test.js apk/app-release.apk "captures/${{ matrix.version }}-android-api${{ matrix.api }}"
+          script: node e2e/clavier/serveur.js & sleep 2; node e2e/clavier/verifier.js apk/app-release.apk "captures/${{ matrix.version }}-android-api${{ matrix.api }}"
       - if: always()
         uses: actions/upload-artifact@v4
         with:
