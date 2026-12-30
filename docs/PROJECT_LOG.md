@@ -509,3 +509,9 @@ DEV` unlocks first application. Do not merge PR #1 or start Lot 1.
 - Vérifié : 126 tests, types, lint ; effacement accepté par les migrations 0001 à 0003 sur un PostgreSQL 16
   jetable, y compris avec un compte archivé ; écrans vus dans l'aperçu web avec des données fictives.
 - Reste : partage puis effacement du CSV, et suppression d'une transaction, sur un téléphone Android.
+
+## 2026-12-30 — Soutien facultatif
+
+- Écran Profil › Soutenir RELIO (Android) : trois paiements uniques par Google Play, sans avantage, sans abonnement,
+  rien d'enregistré sur nos serveurs. Module `expo-iap` 6.7.4, règles pures dans `src/support/support.ts`.
+- Reste : profil marchand et produits dans la Play Console, essai avec un testeur de licence, relecture des textes.

@@ -19,6 +19,7 @@ const TERMS: [string, string][] = [
   ['Pas de conseil financier', 'Les indicateurs, alertes et conseils de RELIO sont informatifs. Ils ne constituent ni un conseil en investissement ni un conseil financier personnalisé.'],
   ['Disponibilité', 'Relais IT s’efforce d’assurer le fonctionnement du service sans le garantir. La saisie reste possible hors ligne ; l’envoi reprend au retour du réseau.'],
   ['Résiliation', 'Vous pouvez supprimer votre compte à tout moment depuis Profil › Confidentialité. La suppression efface définitivement vos données.'],
+  ['Soutien facultatif', 'Vous pouvez soutenir RELIO par un paiement unique, traité par Google Play. Il est volontaire, ne donne accès à aucune fonction supplémentaire et n’ouvre aucun abonnement. Pour toute question sur un paiement : contact@relaisit.com.'],
   ['Contact', 'contact@relaisit.com'],
 ];
 

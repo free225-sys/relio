@@ -15,6 +15,7 @@ import { resolveRedirect } from '@/auth/gate';
 import { DataProvider } from '@/data/DataProvider';
 import { CrashScreen, DataErrorBanner } from '@/components/StatusLayers';
 import { NotificationRunner } from '@/notifications/NotificationRunner';
+import { settleOpenSupport } from '@/support/store';
 import { colors } from '@/theme/tokens';
 
 SplashScreen.preventAutoHideAsync();
@@ -70,6 +71,10 @@ export default function RootLayout() {
   useEffect(() => {
     if (loaded || error) SplashScreen.hideAsync();
   }, [loaded, error]);
+
+  useEffect(() => {
+    settleOpenSupport();
+  }, []);
 
   if (!loaded && !error) return null;
 

@@ -29,3 +29,6 @@ Remarques :
 - Hostinger achemine les e-mails de codes, comme sous-traitant.
 - Le code PIN et l'empreinte ne quittent jamais le téléphone.
 - Les notifications sont calculées sur le téléphone ; aucun service de push n'est utilisé.
+- Soutien facultatif (achats intégrés) : le paiement est traité par Google Play. L'appli ne voit pas le moyen de paiement
+  et n'envoie rien sur l'achat aux serveurs de Relais IT ; « Historique des achats » : non collecté par l'appli
+  (**réponse à confirmer** en remplissant le formulaire). Relais IT voit les commandes dans la Play Console.

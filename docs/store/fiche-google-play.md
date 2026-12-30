@@ -69,9 +69,27 @@ L'appli demande une connexion. Fournir dans « Accès à l'appli » un compte de
 
 ## Déclarations à remplir
 
-- **Classification du contenu** : questionnaire IARC, catégorie « Utilitaire, productivité, communication ou autre » ; aucune violence, aucun contenu sexuel, pas d'achat, pas d'échange entre utilisateurs → classé « Tout public » / 3+.
+- **Classification du contenu** : questionnaire IARC, catégorie « Utilitaire, productivité, communication ou autre » ; aucune violence, aucun contenu sexuel, achats intégrés facultatifs (soutien), pas d'échange entre utilisateurs → classé « Tout public » / 3+.
 - **Public cible** : 18 ans et plus (appli financière) ; pas destinée aux enfants.
 - **Fonctionnalités financières** : « Gestion des finances personnelles (budgets, suivi des dépenses) ». Aucune : prêt, crédit, paiement, crypto, assurance.
 - **Publicités** : non.
+- **Achats dans l'appli** : oui, trois soutiens ponctuels (voir « Soutenir RELIO » ci-dessous).
 - **Sécurité des données** : voir `securite-des-donnees.md`.
 - **Autorisations** : notifications (alertes), biométrie (déverrouillage), Internet. Aucune localisation, aucun contact, aucun SMS.
+
+## Soutenir RELIO (achats intégrés)
+
+Paiement unique, volontaire, sans avantage ni abonnement, par la facturation de Google Play. Ne pas employer le mot
+« don » : Relais IT n'est pas un organisme de bienfaisance, et Google réserve ce cas aux organismes exonérés d'impôt.
+
+Play Console › Monétiser › Produits › Produits ponctuels. Les identifiants sont **définitifs** ; les prix se changent à tout moment.
+
+| Identifiant | Nom | Description | Prix proposé (à décider par Relais IT) |
+|---|---|---|---|
+| `soutien_petit` | Petit coup de pouce | Soutien ponctuel et facultatif à RELIO. Ne débloque aucune fonction. | 1 000 F CFA |
+| `soutien_moyen` | Bon coup de main | Soutien ponctuel et facultatif à RELIO. Ne débloque aucune fonction. | 2 500 F CFA |
+| `soutien_grand` | Grand soutien | Soutien ponctuel et facultatif à RELIO. Ne débloque aucune fonction. | 5 000 F CFA |
+
+Avant : profil marchand de Relais IT dans la Play Console (saisi par Wilkam), et premier envoi d'une version contenant
+la facturation sur une piste de test. Essai sans débit : ajouter les testeurs dans « Tests de licence ».
+Tant que les produits n'existent pas, l'écran affiche « pas disponible pour le moment » : ne pas publier dans cet état.

@@ -11,6 +11,7 @@ import { Icon, type IconName } from '@/components/Icon';
 import { useData, useQuery } from '@/data/DataProvider';
 import { unreadCount } from '@/data/notify';
 import { pendingCount } from '@/data/repo';
+import { supportAvailable } from '@/support/store';
 import { colors, fonts, radius, spacing } from '@/theme/tokens';
 
 type Item = { icon: IconName; label: string; href: Href; badge?: number };
@@ -46,6 +47,7 @@ export default function ProfileScreen() {
       title: 'Aide et informations',
       items: [
         { icon: 'help-outline', label: 'Aide et support', href: '/settings/help' },
+        ...(supportAvailable ? [{ icon: 'favorite-border' as const, label: 'Soutenir RELIO', href: '/settings/support' as const }] : []),
         { icon: 'privacy-tip', label: 'Confidentialité et suppression du compte', href: '/settings/privacy' },
         { icon: 'gavel', label: 'Conditions d’utilisation', href: '/legal' },
       ],

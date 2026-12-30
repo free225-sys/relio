@@ -12,6 +12,7 @@
 5. Sauvegardes et journaux Supabase : contenu et durée, à lire dans le tableau de bord et le contrat.
 6. Données de connexion (adresse IP, appareil) du service d'authentification : liste et durée à confirmer.
 7. Conditions d'utilisation : relecture. L'appli annonce 18 ans et plus sans vérifier l'âge.
+8. Soutien facultatif par Google Play (ajouté le 2026-12-30) : traitement comptable et fiscal des sommes reçues, droit de rétractation et remboursement, mention à ajouter aux pages du site.
 
 ## Écarts entre l'appli et ses textes actuels
 
