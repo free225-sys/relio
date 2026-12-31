@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { forwardRef, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { forwardRef, useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -161,13 +161,27 @@ export function CodeInput({
   label?: string;
 }) {
   const input = useRef<TextInputRef>(null);
+
+  // Android n'ouvre pas le clavier si le champ prend la main pendant l'arrivée de l'écran.
+  useEffect(() => {
+    const timer = setTimeout(() => input.current?.focus(), 500);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Clavier refermé avec « retour » : le champ garde la main, il faut la lui redonner pour rouvrir le clavier.
+  const open = () => {
+    if (!input.current?.isFocused()) return input.current?.focus();
+    input.current.blur();
+    setTimeout(() => input.current?.focus(), 50);
+  };
+
   return (
     <View style={styles.field}>
       <AppText variant="label" color={colors.textStrong}>
         {label}
       </AppText>
       <View>
-        <Pressable accessibilityRole="none" onPress={() => input.current?.focus()} style={styles.codeRow}>
+        <Pressable accessibilityRole="none" onPress={open} style={styles.codeRow}>
           {Array.from({ length }, (_, i) => (
             <View
               key={i}
@@ -187,7 +201,6 @@ export function CodeInput({
           textContentType="oneTimeCode"
           autoComplete="one-time-code"
           maxLength={length}
-          autoFocus
           accessibilityLabel={label}
           pointerEvents="none"
           caretHidden

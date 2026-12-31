@@ -70,10 +70,18 @@ function hideKeyboard() {
   }
 }
 const PIN = '135790';
+const padIn = (nodes) => [...'123456789'].every((d) => nodes.some(isText(d)));
+/** Saisit le PIN (et sa confirmation) jusqu'à ce que le pavé disparaisse : un appui peut se perdre. */
 function pin() {
-  const pad = dump();
-  for (const d of PIN) tap(pad.find(isText(d)));
-  sleep(1800);
+  for (let round = 0; round < 6; round++) {
+    const pad = dump();
+    if (!padIn(pad)) return;
+    const [zero, nine] = ['0', '9'].map((d) => pad.find(isText(d)));
+    const back = { l: nine.l, r: nine.r, t: zero.t, b: zero.b };
+    for (let i = 0; i < 6; i++) { tap(back); sleep(120); }
+    for (const d of PIN) { tap(pad.find(isText(d))); sleep(250); }
+    sleep(2500);
+  }
 }
 function go(route) {
   const open = () => {
@@ -82,7 +90,7 @@ function go(route) {
   };
   open();
   const nodes = dump();
-  if (!nodes.some((n) => n.cls.endsWith('EditText')) && [...'123456789'].every((d) => nodes.some(isText(d))) && nodes.some((n) => /PIN/.test(n.text)) ) {
+  if (!nodes.some((n) => n.cls.endsWith('EditText')) && padIn(nodes) && nodes.some((n) => /PIN/.test(n.text)) ) {
     pin();
     open();
   }
@@ -90,15 +98,16 @@ function go(route) {
 
 const results = [];
 /** Vérifie le champ actif ; `code` : cases du code reçu par e-mail (champ transparent). */
-function check(screen, label, { code = false, focused = false } = {}) {
-  const r = { ecran: screen, champ: label, ok: false, detail: '' };
+function check(screen, label, { code = false, focused = false, nom = label } = {}) {
+  const r = { ecran: screen, champ: nom, ok: false, detail: '' };
   results.push(r);
-  const id = `${String(results.length).padStart(2, '0')}-${screen}-${label}`.normalize('NFD').replace(/[^\w-]+/g, '_').slice(0, 70);
+  const id = `${String(results.length).padStart(2, '0')}-${screen}-${nom}`.normalize('NFD').replace(/[^\w-]+/g, '_').slice(0, 70);
   try {
     if (!focused) {
       const n = find(code ? isText(label) : isField(label));
       if (!n) throw new Error('champ introuvable');
-      tap(n);
+      // Les cases du code sont sous leur titre.
+      tap(code ? { ...n, r: n.l + 60 * density, t: n.b + 20 * density, b: n.b + 40 * density } : n);
     }
     let top = null;
     for (let i = 0; i < 12 && (top = imeTop()) === null; i++) sleep(500);
@@ -152,8 +161,11 @@ const mail = 'demo@example.com';
 screen('connexion', 'login', ['Adresse e-mail', 'Mot de passe']);
 screen('inscription', 'register', ['Nom complet', 'Adresse e-mail', 'Mot de passe', 'Confirmer le mot de passe']);
 screen('mot de passe oublié', 'forgot', ['Adresse e-mail']);
-screen('code e-mail', `verify?email=${mail}`, [['Code reçu par e-mail', { code: true, focused: true }]]);
-screen('nouveau mot de passe', `reset-password?email=${mail}`, [['Code reçu par e-mail', { code: true, focused: true }], 'Nouveau mot de passe', 'Confirmer le mot de passe']);
+const CODE = 'Code reçu par e-mail';
+const codeSeul = [CODE, { code: true, focused: true, nom: 'Code (ouverture seule)' }];
+const codeTouche = [CODE, { code: true, nom: 'Code (clavier refermé puis touché)' }];
+screen('code e-mail', `verify?email=${mail}`, [codeSeul, codeTouche]);
+screen('nouveau mot de passe', `reset-password?email=${mail}`, [codeSeul, codeTouche, 'Nouveau mot de passe', 'Confirmer le mot de passe']);
 
 // --- Connexion au faux serveur
 hideKeyboard();
@@ -168,7 +180,7 @@ for (const [label, text] of [['Adresse e-mail', mail], ['Mot de passe', 'Fictif-
 }
 press('Se connecter');
 sleep(5000);
-if (find(isText('Créez votre code PIN'), false)) { pin(); pin(); }
+if (find(isText('Créez votre code PIN'), false)) pin();
 sleep(5000);
 shot('00-accueil');
 
@@ -186,7 +198,7 @@ sh('input keyevent 4');
 screen('profil', 'settings/profile', ['Nom et prénom']);
 screen('code PIN', 'settings/security', ['Code actuel', 'Nouveau code (6 chiffres)', 'Confirmer le nouveau code'], () => press('Changer le code PIN'));
 screen('mot de passe', 'settings/security', ['Mot de passe actuel', 'Nouveau mot de passe'], () => press('Changer le mot de passe'));
-screen('suppression du compte', 'settings/privacy', ['Tapez SUPPRIMER pour confirmer'], () => { press('Supprimer mon compte'); });
+screen('suppression du compte', 'settings/privacy', ['Tapez SUPPRIMER pour confirmer'], () => { find(isText('Supprimer mon compte')); tap(dump().filter(isText('Supprimer mon compte')).pop()); sleep(900); });
 screen('catégorie', 'settings/categories', ['Nom'], () => { press('Ajouter une catégorie de dépense'); hideKeyboard(); });
 screen('recherche', 'transactions', ['Rechercher une transaction']);
 
