@@ -515,3 +515,9 @@ DEV` unlocks first application. Do not merge PR #1 or start Lot 1.
 - Écran Profil › Soutenir RELIO (Android) : trois paiements uniques par Google Play, sans avantage, sans abonnement,
   rien d'enregistré sur nos serveurs. Module `expo-iap` 6.7.4, règles pures dans `src/support/support.ts`.
 - Reste : profil marchand et produits dans la Play Console, essai avec un testeur de licence, relecture des textes.
+
+## 2026-12-31 — Nouveau logo
+
+- R dont la jambe est un arc brume, choisi par Wilkam parmi quatre propositions ; couleurs inchangées.
+- Toutes les images viennent de `scripts/logo.js` (icône, icône adaptative, notification, lancement, fiche Play).
+- Reste : voir l'icône sur un vrai téléphone. Aucune recherche de marque complète n'a été faite.
