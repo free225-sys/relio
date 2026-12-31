@@ -20,6 +20,7 @@ import {
 } from '@/data/notify';
 import { dayLabel, timeLabel } from '@/lib/dates';
 import { permissionStatus, requestPermission } from '@/notifications/os';
+import { Reveal } from '@/components/Reveal';
 import { colors, fonts } from '@/theme/tokens';
 
 const TYPE_ICON: Record<NotificationType, { icon: IconName; color: string }> = {
@@ -98,29 +99,31 @@ export default function NotificationsScreen() {
       )}
 
       {showSettings && prefs && (
-        <Card style={styles.settings}>
-          <AppText variant="heading">Me prévenir pour</AppText>
-          {NOTIFICATION_TYPES.map((t, i) => (
-            <View key={t.key} style={[styles.pref, i < NOTIFICATION_TYPES.length - 1 && styles.divider]}>
-              <View style={styles.flex}>
-                <AppText variant="bodyStrong">{t.label}</AppText>
-                <AppText variant="caption" color={colors.textSecondary}>
-                  {t.hint}
-                </AppText>
+        <Reveal>
+          <Card style={styles.settings}>
+            <AppText variant="heading">Me prévenir pour</AppText>
+            {NOTIFICATION_TYPES.map((t, i) => (
+              <View key={t.key} style={[styles.pref, i < NOTIFICATION_TYPES.length - 1 && styles.divider]}>
+                <View style={styles.flex}>
+                  <AppText variant="bodyStrong">{t.label}</AppText>
+                  <AppText variant="caption" color={colors.textSecondary}>
+                    {t.hint}
+                  </AppText>
+                </View>
+                <Switch
+                  accessibilityLabel={t.label}
+                  value={prefs[t.key]}
+                  onValueChange={(on) => toggle(t.key, on)}
+                  trackColor={{ true: colors.primary, false: colors.disabled }}
+                  thumbColor="#FFFFFF"
+                />
               </View>
-              <Switch
-                accessibilityLabel={t.label}
-                value={prefs[t.key]}
-                onValueChange={(on) => toggle(t.key, on)}
-                trackColor={{ true: colors.primary, false: colors.disabled }}
-                thumbColor="#FFFFFF"
-              />
-            </View>
-          ))}
-          <AppText variant="caption" color={colors.textSecondary}>
-            Au plus 3 notifications par jour sur le téléphone, jamais entre 21 h et 8 h. Toutes les alertes restent dans cette liste.
-          </AppText>
-        </Card>
+            ))}
+            <AppText variant="caption" color={colors.textSecondary}>
+              Au plus 3 notifications par jour sur le téléphone, jamais entre 21 h et 8 h. Toutes les alertes restent dans cette liste.
+            </AppText>
+          </Card>
+        </Reveal>
       )}
 
       {unread > 0 && (

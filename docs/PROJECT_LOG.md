@@ -522,3 +522,10 @@ DEV` unlocks first application. Do not merge PR #1 or start Lot 1.
   L'ancienne version en cachait 8 (Android 15). Test : workflow « Test du clavier Android ».
 - Reste : sur les écrans « code reçu par e-mail », le clavier ne s'ouvre pas seul quand l'écran est ouvert par un
   lien direct (seul cas testé) ; il s'ouvre en touchant les cases.
+
+## 2026-12-31 — Mouvements et premier plan
+
+- Demande de Wilkam : la partie avec laquelle on interagit passe au premier plan, partout dans l'appli.
+- Règle : tout bloc affiché après un geste utilise `Reveal` (`src/components/Reveal.tsx`), placé dans `FormScroll` ou `Page`.
+  Il apparaît en glissant et la page défile vers lui s'il n'est pas entier. `Banner` l'applique déjà.
+- Saisie : ouvrir les détails replie le pavé ; toucher le montant le rouvre. Transitions entre écrans et onglets ajoutées.

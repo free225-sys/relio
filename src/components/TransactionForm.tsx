@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import { useKeyboardState } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,7 +9,8 @@ import { Button } from '@/components/Button';
 import { Banner, TextField } from '@/components/form';
 import { FormScroll } from '@/components/FormScroll';
 import { Icon } from '@/components/Icon';
-import { Keypad } from '@/components/Keypad';
+import { Keypad, KEYPAD_HEIGHT } from '@/components/Keypad';
+import { Drawer, KeepInView, Reveal } from '@/components/Reveal';
 import { useData, useQuery } from '@/data/DataProvider';
 import type { TransactionKind } from '@/data/model';
 import {
@@ -48,6 +49,9 @@ export function TransactionForm({ kind, existing }: { kind: TransactionKind; exi
   const [title, setTitle] = useState(existing?.merchant ?? existing?.title ?? '');
   const [note, setNote] = useState(existing?.note ?? '');
   const [more, setMore] = useState(!!existing && !!(existing.note || existing.merchant || existing.title));
+  // Une seule partie au premier plan : le pavé du montant, ou les détails.
+  const [pad, setPad] = useState(true);
+  const [pickedDate, setPickedDate] = useState(false);
   const [dateChoice, setDateChoice] = useState<DateChoice>(existing ? 'other' : 'today');
   const [dateText, setDateText] = useState(existing ? formatDayInput(existing.occurred_at) : '');
   const [error, setError] = useState<string | null>(null);
@@ -104,6 +108,22 @@ export function TransactionForm({ kind, existing }: { kind: TransactionKind; exi
   // Le pavé des montants cède sa place au clavier : sinon il recouvrirait les champs de détail.
   const typing = useKeyboardState((k) => k.isVisible);
 
+  const openDetails = () => setPad(false);
+  const editAmount = () => {
+    Keyboard.dismiss();
+    setPad(true);
+  };
+  const toggleDetails = () => {
+    Keyboard.dismiss();
+    setPad(more);
+    setMore(!more);
+  };
+  const chooseDate = (choice: DateChoice) => {
+    setPad(false);
+    setPickedDate(choice === 'other');
+    setDateChoice(choice);
+  };
+
   const noAccount = accounts && accounts.length === 0;
 
   return (
@@ -118,10 +138,18 @@ export function TransactionForm({ kind, existing }: { kind: TransactionKind; exi
           </Pressable>
         </View>
 
-        <View style={styles.amountRow} accessibilityLabel={`Montant : ${formatAmount(value)} francs CFA`}>
-          <AppText style={[styles.amount, { color: value ? colors.text : colors.placeholder }]}>{formatAmount(value)}</AppText>
-          <AppText style={styles.currency}>FCFA</AppText>
-        </View>
+        <KeepInView trigger={amount}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Montant : ${formatAmount(value)} francs CFA`}
+            accessibilityHint={pad ? undefined : 'Ouvre le pavé pour modifier le montant'}
+            onPress={editAmount}
+            style={styles.amountRow}>
+            <AppText style={[styles.amount, { color: value ? colors.text : colors.placeholder }]}>{formatAmount(value)}</AppText>
+            <AppText style={styles.currency}>FCFA</AppText>
+            {!pad && <Icon name="edit" size={18} color={colors.textTertiary} />}
+          </Pressable>
+        </KeepInView>
 
         {noAccount && (
           <View style={styles.block}>
@@ -170,14 +198,14 @@ export function TransactionForm({ kind, existing }: { kind: TransactionKind; exi
           </Section>
         )}
 
-        <Pressable accessibilityRole="button" onPress={() => setMore(!more)} style={styles.moreToggle}>
+        <Pressable accessibilityRole="button" accessibilityState={{ expanded: more }} onPress={toggleDetails} style={styles.moreToggle}>
           <AppText variant="label" color={colors.textStrong}>
             Détails facultatifs
           </AppText>
           <Icon name={more ? 'expand-less' : 'expand-more'} color={colors.textTertiary} />
         </Pressable>
         {more && (
-          <View>
+          <Reveal align="top" lead={50}>
             <View style={styles.chips}>
               {(
                 [
@@ -186,11 +214,13 @@ export function TransactionForm({ kind, existing }: { kind: TransactionKind; exi
                   ['other', 'Autre date'],
                 ] as const
               ).map(([k, l]) => (
-                <Chip key={k} label={l} on={dateChoice === k} onPress={() => setDateChoice(k)} />
+                <Chip key={k} label={l} on={dateChoice === k} onPress={() => chooseDate(k)} />
               ))}
             </View>
             {dateChoice === 'other' && (
               <TextField
+                autoFocus={pickedDate}
+                onFocus={openDetails}
                 label="Date (JJ/MM/AAAA)"
                 icon="event"
                 placeholder="06/12/2026"
@@ -204,15 +234,18 @@ export function TransactionForm({ kind, existing }: { kind: TransactionKind; exi
               label={kind === 'expense' ? 'Commerçant' : 'Libellé'}
               icon={kind === 'expense' ? 'storefront' : 'label'}
               placeholder={kind === 'expense' ? 'Carrefour, Yango…' : kind === 'income' ? 'Salaire de décembre…' : 'Recharge Wave…'}
+              onFocus={openDetails}
               value={title}
               onChangeText={setTitle}
             />
-            <TextField label="Note" icon="notes" placeholder="Facultatif" value={note} onChangeText={setNote} multiline />
-          </View>
+            <TextField label="Note" icon="notes" placeholder="Facultatif" onFocus={openDetails} value={note} onChangeText={setNote} multiline />
+          </Reveal>
         )}
       </FormScroll>
 
-      {!typing && <Keypad value={amount} onChange={setAmount} />}
+      <Drawer open={pad && !typing} height={KEYPAD_HEIGHT}>
+        <Keypad value={amount} onChange={setAmount} />
+      </Drawer>
       <Button label={busy ? 'Enregistrement…' : TITLES[kind].save} disabled={!ready} loading={busy} onPress={save} style={styles.save} />
     </View>
   );

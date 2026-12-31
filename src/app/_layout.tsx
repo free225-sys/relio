@@ -84,11 +84,12 @@ export default function RootLayout() {
             <Stack
               screenOptions={{
                 headerShown: false,
+                animation: 'slide_from_right',
                 contentStyle: { backgroundColor: colors.background },
               }}>
-              <Stack.Screen name="index" />
-              <Stack.Screen name="(auth)" />
-              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="index" options={{ animation: 'none' }} />
+              <Stack.Screen name="(auth)" options={{ animation: 'fade' }} />
+              <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
 
               {/* Feuilles de saisie */}
               <Stack.Screen

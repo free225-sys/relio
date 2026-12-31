@@ -13,6 +13,9 @@ export function applyKey(amount: string, k: string): string {
   return (amount + k).replace(/^0+/, '').slice(0, 11);
 }
 
+/** Hauteur du pavé : quatre rangées, la marge et le filet du haut. */
+export const KEYPAD_HEIGHT = 4 * 52 + 6 + 1;
+
 /** Pavé numérique des montants en FCFA (pas de décimales). */
 export function Keypad({ value, onChange }: { value: string; onChange: (next: string) => void }) {
   return (

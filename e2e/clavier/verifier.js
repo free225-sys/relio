@@ -202,6 +202,37 @@ screen('suppression du compte', 'settings/privacy', ['Tapez SUPPRIMER pour confi
 screen('catégorie', 'settings/categories', ['Nom'], () => { press('Ajouter une catégorie de dépense'); hideKeyboard(); });
 screen('recherche', 'transactions', ['Rechercher une transaction']);
 
+// --- Ce qu'on vient d'ouvrir passe au premier plan, sans défiler à la main
+function foreground(name, route, act, pred, what) {
+  const r = { ecran: name, champ: `premier plan : ${what}`, ok: false, detail: '' };
+  results.push(r);
+  try {
+    hideKeyboard();
+    go(route);
+    act();
+    sleep(1500);
+    const n = dump().find((x) => pred(x) && x.b - x.t >= 12 * density);
+    const limit = imeTop() ?? H - 40 * density;
+    shot(`plan-${name}`.normalize('NFD').replace(/[^\w-]+/g, '_'));
+    if (!n) throw new Error('hors de vue');
+    if (n.b > limit || (n.cls.endsWith('EditText') && n.b - n.t < MIN)) throw new Error('coupé en bas');
+    r.ok = true;
+    r.detail = `bas à ${Math.round(n.b / density)} dp sur ${Math.round(H / density)}`;
+  } catch (e) {
+    r.detail = e.message.split('\n')[0];
+  }
+  console.log(r.ok ? 'OK   ' : 'ECHEC', name, '|', r.champ, '|', r.detail);
+  sh('input keyevent 4');
+  sleep(1000);
+}
+const DETAILS = () => press('Détails facultatifs');
+foreground('plan dépense', 'add/expense', DETAILS, isField('Note'), 'détails');
+foreground('plan revenu', 'add/income', DETAILS, isField('Note'), 'détails');
+foreground('plan transfert', 'add/transfer', DETAILS, isField('Note'), 'détails');
+foreground('plan code PIN', 'settings/security', () => press('Changer le code PIN'), isField('Confirmer le nouveau code'), 'formulaire');
+foreground('plan suppression', 'settings/privacy', () => { find(isText('Supprimer mon compte')); tap(dump().filter(isText('Supprimer mon compte')).pop()); }, isField('Tapez SUPPRIMER pour confirmer'), 'confirmation');
+foreground('plan aide', 'settings/help', () => press('Que se passe-t-il si je change de téléphone ?'), (n) => n.text.startsWith('Connectez-vous avec le même'), 'réponse');
+
 const failed = results.filter((r) => !r.ok);
 const summary = [`### ${path.basename(out)} : ${results.length - failed.length}/${results.length} champs visibles`, '', '| Écran | Champ | Résultat |', '|---|---|---|',
   ...results.map((r) => `| ${r.ecran} | ${r.champ} | ${r.ok ? '✅' : '❌'} ${r.detail} |`), ''].join('\n');

@@ -15,6 +15,7 @@ import { DomainError } from '@/data/repo';
 import { dayLabel, longDate } from '@/lib/dates';
 import { formatAmount, formatMoney, formatSigned, parseAmountInput } from '@/lib/format';
 import { goalStyle } from '@/theme/goals';
+import { Reveal } from '@/components/Reveal';
 import { colors, fonts, radius } from '@/theme/tokens';
 
 type Mode = 'deposit' | 'withdraw' | null;
@@ -158,24 +159,26 @@ export default function GoalDetailScreen() {
       )}
 
       {mode ? (
-        <Card style={styles.entry}>
-          <AppText variant="heading">{mode === 'deposit' ? 'Nouveau versement' : 'Nouveau retrait'}</AppText>
-          <TextField
-            label="Montant (FCFA)"
-            icon={mode === 'deposit' ? 'add-circle-outline' : 'remove-circle-outline'}
-            placeholder="50 000"
-            keyboardType="number-pad"
-            autoFocus
-            value={amountText}
-            onChangeText={(t) => setAmountText(t ? formatAmount(parseAmountInput(t)) : '')}
-          />
-          <TextField label="Note (facultative)" icon="notes" placeholder={mode === 'deposit' ? 'Prime, tontine…' : 'Réparation…'} value={note} onChangeText={setNote} />
-          {error && <Banner tone="error" text={error} />}
-          <View style={styles.row}>
-            <Button label="Annuler" variant="secondary" style={styles.half} onPress={() => setMode(null)} />
-            <Button label="Enregistrer" style={styles.half} disabled={amount <= 0} loading={busy} onPress={submit} />
-          </View>
-        </Card>
+        <Reveal key={mode}>
+          <Card style={styles.entry}>
+            <AppText variant="heading">{mode === 'deposit' ? 'Nouveau versement' : 'Nouveau retrait'}</AppText>
+            <TextField
+              label="Montant (FCFA)"
+              icon={mode === 'deposit' ? 'add-circle-outline' : 'remove-circle-outline'}
+              placeholder="50 000"
+              keyboardType="number-pad"
+              autoFocus
+              value={amountText}
+              onChangeText={(t) => setAmountText(t ? formatAmount(parseAmountInput(t)) : '')}
+            />
+            <TextField label="Note (facultative)" icon="notes" placeholder={mode === 'deposit' ? 'Prime, tontine…' : 'Réparation…'} value={note} onChangeText={setNote} />
+            {error && <Banner tone="error" text={error} />}
+            <View style={styles.row}>
+              <Button label="Annuler" variant="secondary" style={styles.half} onPress={() => setMode(null)} />
+              <Button label="Enregistrer" style={styles.half} disabled={amount <= 0} loading={busy} onPress={submit} />
+            </View>
+          </Card>
+        </Reveal>
       ) : (
         <View style={styles.row}>
           <Button label="Verser" style={styles.half} onPress={() => open('deposit')} />

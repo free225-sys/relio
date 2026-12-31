@@ -8,6 +8,7 @@ import { Banner, TextField } from '@/components/form';
 import { Icon, type IconName } from '@/components/Icon';
 import { Card, Page } from '@/components/page';
 import { useData } from '@/data/DataProvider';
+import { Reveal } from '@/components/Reveal';
 import { colors } from '@/theme/tokens';
 
 const CONFIRM_WORD = 'SUPPRIMER';
@@ -68,7 +69,7 @@ export default function PrivacyScreen() {
         {step === 0 ? (
           <Button label="Supprimer mon compte" variant="danger" onPress={() => setStep(1)} />
         ) : (
-          <>
+          <Reveal style={styles.confirm}>
             {sync.pending > 0 && <Banner tone="warning" text="Des modifications ne sont pas encore envoyées : elles seront aussi perdues." />}
             <TextField
               label={`Tapez ${CONFIRM_WORD} pour confirmer`}
@@ -83,7 +84,7 @@ export default function PrivacyScreen() {
               <Button label="Annuler" variant="secondary" style={styles.flex} onPress={() => setStep(0)} />
               <Button label="Supprimer définitivement" variant="danger" style={styles.flex} disabled={word.trim().toUpperCase() !== CONFIRM_WORD} loading={busy} onPress={remove} />
             </View>
-          </>
+          </Reveal>
         )}
       </Card>
     </Page>
@@ -93,6 +94,7 @@ export default function PrivacyScreen() {
 const styles = StyleSheet.create({
   fact: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingHorizontal: 4 },
   flex: { flex: 1, gap: 2 },
+  confirm: { gap: 12 },
   danger: { gap: 12, borderColor: 'rgba(179,64,47,0.25)' },
   row: { flexDirection: 'row', gap: 10 },
 });

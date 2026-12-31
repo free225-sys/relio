@@ -8,6 +8,8 @@ import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
 import { LinkButton } from '@/components/form';
+import Animated, { FadeInRight } from 'react-native-reanimated';
+import { MOTION_MS } from '@/components/Reveal';
 import { colors, fonts, radius } from '@/theme/tokens';
 
 const SLIDES: { title: string; body: string; icon: IconName; art: string }[] = [
@@ -47,10 +49,10 @@ export default function OnboardingScreen() {
     <View style={[styles.screen, { paddingTop: insets.top + 20, paddingBottom: insets.bottom + 24 }]}>
       <View style={styles.dots} accessibilityLabel={`Étape ${step + 1} sur ${SLIDES.length}`}>
         {SLIDES.map((_, i) => (
-          <View key={i} style={[styles.dot, { backgroundColor: i === step ? colors.primary : colors.divider }]} />
+          <Animated.View key={i} style={[styles.dot, { transitionProperty: 'backgroundColor', transitionDuration: MOTION_MS }, { backgroundColor: i === step ? colors.primary : colors.divider }]} />
         ))}
       </View>
-      <View style={styles.body}>
+      <Animated.View key={step} entering={step ? FadeInRight.duration(MOTION_MS) : undefined} style={styles.body}>
         <View style={[styles.art, { backgroundColor: slide.art }]}>
           <Icon name={slide.icon} size={64} color={colors.primary} />
         </View>
@@ -62,7 +64,7 @@ export default function OnboardingScreen() {
             {slide.body}
           </AppText>
         </View>
-      </View>
+      </Animated.View>
       <Button label={last ? 'Commencer' : 'Suivant'} onPress={() => (last ? leave('/register') : setStep(step + 1))} />
       <View style={styles.center}>
         <LinkButton label="J’ai déjà un compte" color={colors.textSecondary} onPress={() => leave('/login')} />

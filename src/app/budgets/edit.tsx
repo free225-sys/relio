@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
@@ -14,6 +14,8 @@ import { DomainError, listCategories } from '@/data/repo';
 import { monthLabel } from '@/lib/dates';
 import { formatAmount } from '@/lib/format';
 import { categoryStyle } from '@/theme/categories';
+import { FormScroll } from '@/components/FormScroll';
+import { KeepInView } from '@/components/Reveal';
 import { colors, fonts, radius, spacing } from '@/theme/tokens';
 
 const GLOBAL = 'global';
@@ -71,7 +73,7 @@ export default function BudgetEditScreen() {
 
   return (
     <View style={[styles.screen, { paddingBottom: insets.bottom + 12 }]}>
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+      <FormScroll contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
           <View style={styles.flex}>
             <AppText variant="title" accessibilityRole="header">
@@ -120,10 +122,12 @@ export default function BudgetEditScreen() {
           </View>
         )}
 
-        <View style={styles.amountRow} accessibilityLabel={`Limite : ${formatAmount(value)} francs CFA`}>
-          <AppText style={[styles.amount, { color: value ? colors.text : colors.placeholder }]}>{formatAmount(value)}</AppText>
-          <AppText style={styles.currency}>FCFA</AppText>
-        </View>
+        <KeepInView trigger={`${key}|${amount}`}>
+          <View style={styles.amountRow} accessibilityLabel={`Limite : ${formatAmount(value)} francs CFA`}>
+            <AppText style={[styles.amount, { color: value ? colors.text : colors.placeholder }]}>{formatAmount(value)}</AppText>
+            <AppText style={styles.currency}>FCFA</AppText>
+          </View>
+        </KeepInView>
         {existing && !params.category && (
           <AppText variant="caption" color={colors.textSecondary}>
             Ce budget existe déjà : l’enregistrer remplacera sa limite.
@@ -161,7 +165,7 @@ export default function BudgetEditScreen() {
 
         {error && <Banner tone="error" text={error} />}
         {existing && params.category && <Button label="Supprimer ce budget" variant="danger" disabled={busy} onPress={remove} />}
-      </ScrollView>
+      </FormScroll>
 
       <Keypad value={amount} onChange={setAmount} />
       <Button label={busy ? 'Enregistrement…' : 'Enregistrer le budget'} disabled={!ready} loading={busy} onPress={save} style={styles.save} />

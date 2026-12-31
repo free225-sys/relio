@@ -12,6 +12,7 @@ import { useData, useQuery } from '@/data/DataProvider';
 import type { Category, CategoryKind } from '@/data/model';
 import { DomainError } from '@/data/repo';
 import { CATEGORY_ICON_KEYS, categoryStyle } from '@/theme/categories';
+import { Reveal } from '@/components/Reveal';
 import { colors } from '@/theme/tokens';
 
 type Editing = { id: string | null; name: string; iconKey: string } | null;
@@ -73,31 +74,33 @@ export default function CategoriesScreen() {
       {error && <Banner tone="error" text={error} />}
 
       {editing ? (
-        <Card style={styles.form}>
-          <AppText variant="heading">{editing.id ? 'Modifier la catégorie' : kind === 'expense' ? 'Nouvelle catégorie de dépense' : 'Nouvelle catégorie de revenu'}</AppText>
-          <TextField label="Nom" icon="label" value={editing.name} onChangeText={(name) => setEditing({ ...editing, name })} maxLength={40} autoFocus />
-          <View style={styles.icons}>
-            {CATEGORY_ICON_KEYS.map((k) => {
-              const s = categoryStyle(k);
-              const on = editing.iconKey === k;
-              return (
-                <Pressable
-                  key={k}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: on }}
-                  accessibilityLabel={`Icône ${k}`}
-                  onPress={() => setEditing({ ...editing, iconKey: k })}
-                  style={[styles.iconCell, { backgroundColor: on ? s.color : s.tint }]}>
-                  <Icon name={s.icon} size={19} color={on ? colors.textOnPrimary : s.color} />
-                </Pressable>
-              );
-            })}
-          </View>
-          <View style={styles.row}>
-            <Button label="Annuler" variant="secondary" style={styles.flex} onPress={() => setEditing(null)} />
-            <Button label="Enregistrer" style={styles.flex} disabled={!editing.name.trim()} onPress={save} />
-          </View>
-        </Card>
+        <Reveal key={editing.id ?? 'nouvelle'}>
+          <Card style={styles.form}>
+            <AppText variant="heading">{editing.id ? 'Modifier la catégorie' : kind === 'expense' ? 'Nouvelle catégorie de dépense' : 'Nouvelle catégorie de revenu'}</AppText>
+            <TextField label="Nom" icon="label" value={editing.name} onChangeText={(name) => setEditing({ ...editing, name })} maxLength={40} autoFocus />
+            <View style={styles.icons}>
+              {CATEGORY_ICON_KEYS.map((k) => {
+                const s = categoryStyle(k);
+                const on = editing.iconKey === k;
+                return (
+                  <Pressable
+                    key={k}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: on }}
+                    accessibilityLabel={`Icône ${k}`}
+                    onPress={() => setEditing({ ...editing, iconKey: k })}
+                    style={[styles.iconCell, { backgroundColor: on ? s.color : s.tint }]}>
+                    <Icon name={s.icon} size={19} color={on ? colors.textOnPrimary : s.color} />
+                  </Pressable>
+                );
+              })}
+            </View>
+            <View style={styles.row}>
+              <Button label="Annuler" variant="secondary" style={styles.flex} onPress={() => setEditing(null)} />
+              <Button label="Enregistrer" style={styles.flex} disabled={!editing.name.trim()} onPress={save} />
+            </View>
+          </Card>
+        </Reveal>
       ) : (
         <Button
           label={kind === 'expense' ? 'Ajouter une catégorie de dépense' : 'Ajouter une catégorie de revenu'}

@@ -5,6 +5,7 @@ import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Card, Page } from '@/components/page';
+import { Reveal } from '@/components/Reveal';
 import { colors } from '@/theme/tokens';
 
 const SUPPORT_EMAIL = 'contact@relaisit.com';
@@ -60,9 +61,11 @@ export default function HelpScreen() {
               <Icon name={open === i ? 'expand-less' : 'expand-more'} color={colors.textTertiary} />
             </Pressable>
             {open === i && (
-              <AppText variant="caption" color={colors.textStrong} style={styles.a}>
-                {f.a}
-              </AppText>
+              <Reveal lead={52}>
+                <AppText variant="caption" color={colors.textStrong} style={styles.a}>
+                  {f.a}
+                </AppText>
+              </Reveal>
             )}
           </View>
         ))}

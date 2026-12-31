@@ -8,6 +8,7 @@ import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { Banner, TextField } from '@/components/form';
 import { Card, Page } from '@/components/page';
+import { Reveal } from '@/components/Reveal';
 import { colors } from '@/theme/tokens';
 
 type Open = 'password' | 'pin' | null;
@@ -70,21 +71,25 @@ export default function SecurityScreen() {
       </Card>
 
       {open === 'pin' ? (
-        <PinForm
-          onDone={() => {
-            setOpen(null);
-            setNotice('Code PIN modifié.');
-          }}
-          onCancel={() => setOpen(null)}
-        />
+        <Reveal key="pin" align="top">
+          <PinForm
+            onDone={() => {
+              setOpen(null);
+              setNotice('Code PIN modifié.');
+            }}
+            onCancel={() => setOpen(null)}
+          />
+        </Reveal>
       ) : open === 'password' ? (
-        <PasswordForm
-          onDone={() => {
-            setOpen(null);
-            setNotice('Mot de passe modifié.');
-          }}
-          onCancel={() => setOpen(null)}
-        />
+        <Reveal key="password" align="top">
+          <PasswordForm
+            onDone={() => {
+              setOpen(null);
+              setNotice('Mot de passe modifié.');
+            }}
+            onCancel={() => setOpen(null)}
+          />
+        </Reveal>
       ) : (
         <View style={styles.actions}>
           <Button label="Changer le code PIN" variant="secondary" onPress={() => start('pin')} />

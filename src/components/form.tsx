@@ -13,6 +13,7 @@ import { AppText } from '@/components/AppText';
 import { BrandMark } from '@/components/BrandMark';
 import { FormScroll } from '@/components/FormScroll';
 import { Icon, type IconName } from '@/components/Icon';
+import { Reveal } from '@/components/Reveal';
 import { colors, fonts, minTouch, radius, spacing } from '@/theme/tokens';
 
 /** Référence vers un champ de saisie (pour lui donner le focus). */
@@ -81,12 +82,14 @@ const BANNER: Record<BannerTone, { icon: IconName; color: string; bg: string }> 
 export function Banner({ tone, text }: { tone: BannerTone; text: string }) {
   const b = BANNER[tone];
   return (
-    <View style={[styles.banner, { backgroundColor: b.bg }]} accessibilityRole="alert" accessibilityLiveRegion="polite">
-      <Icon name={b.icon} size={18} color={b.color} />
-      <AppText variant="label" color={b.color} style={styles.bannerText}>
-        {text}
-      </AppText>
-    </View>
+    <Reveal key={tone}>
+      <View style={[styles.banner, { backgroundColor: b.bg }]} accessibilityRole="alert" accessibilityLiveRegion="polite">
+        <Icon name={b.icon} size={18} color={b.color} />
+        <AppText variant="label" color={b.color} style={styles.bannerText}>
+          {text}
+        </AppText>
+      </View>
+    </Reveal>
   );
 }
 
