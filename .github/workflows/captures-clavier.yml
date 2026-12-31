@@ -1,0 +1,28 @@
+name: Récupérer les captures du clavier
+
+# Copie les captures d'un test du clavier (données fictives) sur la branche « captures-clavier ».
+# Lancement : un commit dont le message contient « [captures-clavier <numéro du run>] ».
+on: push
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  copie:
+    if: contains(github.event.head_commit.message, '[captures-clavier ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          id=$(grep -oP '\[captures-clavier \K[0-9]+' <<< "$MESSAGE" | head -1)
+          gh run download "$id" -R "$GITHUB_REPOSITORY" -p 'captures-*' -D sortie
+          cd sortie
+          find . -name '*.png' -exec mogrify -resize 540x {} +
+          git init -q -b captures-clavier
+          git -c user.name=relio-ci -c user.email=ci@users.noreply.github.com add -A
+          git -c user.name=relio-ci -c user.email=ci@users.noreply.github.com commit -qm "Captures du test $id"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" captures-clavier
