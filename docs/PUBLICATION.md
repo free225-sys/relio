@@ -1,7 +1,7 @@
 # Lot 7 — Publication sur Google Play
 
 Décisions du 2026-12-07 : compte Google Play Relais IT **à créer** ; base de production
-**relio-prod** (nouveau projet Supabase, Paris) ; icône **R + mouvement** (l'icône actuelle) ;
+**relio-prod** (nouveau projet Supabase, Paris) ; icône : R à jambe en arc (choisi le 2026-12-31, `scripts/logo.js`) ;
 politique de confidentialité publiée **sur relaisit.com**.
 
 ## État au 2026-12-07

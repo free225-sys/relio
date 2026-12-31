@@ -509,3 +509,9 @@ DEV` unlocks first application. Do not merge PR #1 or start Lot 1.
 - Vérifié : 126 tests, types, lint ; effacement accepté par les migrations 0001 à 0003 sur un PostgreSQL 16
   jetable, y compris avec un compte archivé ; écrans vus dans l'aperçu web avec des données fictives.
 - Reste : partage puis effacement du CSV, et suppression d'une transaction, sur un téléphone Android.
+
+## 2026-12-31 — Nouveau logo
+
+- R dont la jambe est un arc brume, choisi par Wilkam parmi quatre propositions ; couleurs inchangées.
+- Toutes les images viennent de `scripts/logo.js` (icône, icône adaptative, notification, lancement, fiche Play).
+- Reste : voir l'icône sur un vrai téléphone. Aucune recherche de marque complète n'a été faite.

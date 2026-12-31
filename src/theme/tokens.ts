@@ -43,7 +43,7 @@ export const colors = {
   primaryTintText: '#3A4562',
   /** Accent sur fond sombre (icône, coin du logo, barres sur les cartes foncées). */
   accent: palette.mist,
-  /** Logo : R blanc sur carré nuit, coin brume. */
+  /** Logo : R blanc à jambe brume, sur carré nuit. */
   brand: palette.night,
 
   // États
