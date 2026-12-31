@@ -21,7 +21,6 @@ jobs:
           id=$(grep -oP '\[captures-clavier \K[0-9]+' <<< "$MESSAGE" | head -1)
           gh run download "$id" -R "$GITHUB_REPOSITORY" -p 'captures-*' -D sortie
           cd sortie
-          find . -name '*.png' -exec mogrify -resize 540x {} +
           git init -q -b captures-clavier
           git -c user.name=relio-ci -c user.email=ci@users.noreply.github.com add -A
           git -c user.name=relio-ci -c user.email=ci@users.noreply.github.com commit -qm "Captures du test $id"
