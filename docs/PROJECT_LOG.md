@@ -515,3 +515,10 @@ DEV` unlocks first application. Do not merge PR #1 or start Lot 1.
 - R dont la jambe est un arc brume, choisi par Wilkam parmi quatre propositions ; couleurs inchangées.
 - Toutes les images viennent de `scripts/logo.js` (icône, icône adaptative, notification, lancement, fiche Play).
 - Reste : voir l'icône sur un vrai téléphone. Aucune recherche de marque complète n'a été faite.
+
+## 2026-12-31 — Clavier vérifié sur Android simulé
+
+- 38 champs ouverts un par un avec le vrai clavier (Android 11 et 15) : tous entiers et au-dessus du clavier.
+  L'ancienne version en cachait 8 (Android 15). Test : workflow « Test du clavier Android ».
+- Reste : sur les écrans « code reçu par e-mail », le clavier ne s'ouvre pas seul quand l'écran est ouvert par un
+  lien direct (seul cas testé) ; il s'ouvre en touchant les cases.
