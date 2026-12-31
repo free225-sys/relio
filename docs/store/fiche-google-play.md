@@ -84,7 +84,7 @@ Paiement unique, volontaire, sans avantage ni abonnement, par la facturation de 
 
 Play Console › Monétiser › Produits › Produits ponctuels. Les identifiants sont **définitifs** ; les prix se changent à tout moment.
 
-| Identifiant | Nom | Description | Prix proposé (à décider par Relais IT) |
+| Identifiant | Nom | Description | Prix (validés par Relais IT le 2026-12-31) |
 |---|---|---|---|
 | `soutien_petit` | Petit coup de pouce | Soutien ponctuel et facultatif à RELIO. Ne débloque aucune fonction. | 1 000 F CFA |
 | `soutien_moyen` | Bon coup de main | Soutien ponctuel et facultatif à RELIO. Ne débloque aucune fonction. | 2 500 F CFA |
