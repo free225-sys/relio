@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 
-const NIGHT = '#20263C', INK = '#131B2B', MIST = '#8490AC', SLATE = '#4D5B7A', WHITE = '#FFFFFF';
+const NIGHT = '#121513', INK = '#0B0D0C', MIST = '#4CC98D', SLATE = '#2A2E2B', WHITE = '#FFFFFF';
 const root = path.join(__dirname, '..', 'assets');
 const font = (w, name) =>
   `@font-face{font-family:J;font-weight:${w};src:url(data:font/ttf;base64,${fs.readFileSync(path.join(__dirname, `../node_modules/@expo-google-fonts/plus-jakarta-sans/${name}`)).toString('base64')})}`;
@@ -22,11 +22,11 @@ const svg = (size, height, r, leg, bg = '', radius = 0) => {
 };
 
 const graphic = `<div style="width:1024px;height:500px;position:relative;overflow:hidden;background:linear-gradient(${NIGHT},${INK});font-family:J">
-<div style="position:absolute;left:760px;top:-140px;width:400px;height:400px;border-radius:50%;background:#2C344D"></div>
-<div style="position:absolute;left:88px;top:150px">${svg(200, 0.57, WHITE, '#B9C1D4', SLATE, 0.25)}</div>
+<div style="position:absolute;left:760px;top:-140px;width:400px;height:400px;border-radius:50%;background:#17291F"></div>
+<div style="position:absolute;left:88px;top:150px">${svg(200, 0.57, WHITE, MIST, SLATE, 0.25)}</div>
 <div style="position:absolute;left:344px;top:156px;color:#fff;font-weight:800;font-size:88px;line-height:104px;letter-spacing:-2px">RELIO</div>
-<div style="position:absolute;left:344px;top:262px;color:#E6E7E4;font-weight:500;font-size:35px;line-height:46px">Budget, dépenses et épargne</div>
-<div style="position:absolute;left:344px;top:312px;color:${MIST};font-weight:500;font-size:28px;line-height:40px">Hors ligne · Budgets · Objectifs · Analyse</div></div>`;
+<div style="position:absolute;left:344px;top:262px;color:#F0F2F0;font-weight:500;font-size:35px;line-height:46px">Budget, dépenses et épargne</div>
+<div style="position:absolute;left:344px;top:312px;color:#C8CEC9;font-weight:500;font-size:28px;line-height:40px">Hors ligne · Budgets · Objectifs · Analyse</div></div>`;
 
 const files = {
   'icon.png': svg(1024, 0.57, WHITE, MIST, NIGHT),

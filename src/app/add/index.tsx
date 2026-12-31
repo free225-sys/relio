@@ -7,7 +7,7 @@ import { colors, radius, spacing } from '@/theme/tokens';
 
 const ITEMS: { href: Href; icon: IconName; title: string; sub: string; color: string }[] = [
   { href: '/add/expense', icon: 'north-east', title: 'Ajouter une dépense', sub: 'Moins de 10 secondes', color: colors.danger },
-  { href: '/add/income', icon: 'south-west', title: 'Ajouter un revenu', sub: 'Salaire, freelance, autre', color: colors.primary },
+  { href: '/add/income', icon: 'south-west', title: 'Ajouter un revenu', sub: 'Salaire, freelance, autre', color: colors.positive },
   { href: '/add/transfer', icon: 'swap-horiz', title: 'Transfert entre comptes', sub: 'Ne compte pas comme une dépense', color: colors.info },
 ];
 

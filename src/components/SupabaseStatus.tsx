@@ -12,7 +12,7 @@ function describe(health: SupabaseHealth | null): Display {
   if (!health) return { icon: 'sync', color: colors.textSecondary, tint: colors.chip, text: 'Vérification de Supabase…' };
   switch (health.state) {
     case 'joignable':
-      return { icon: 'check-circle', color: colors.primary, tint: colors.primaryTint, text: 'Supabase est branché et répond.' };
+      return { icon: 'check-circle', color: colors.positive, tint: colors.positiveTint, text: 'Supabase est branché et répond.' };
     case 'refuse':
       return { icon: 'error', color: colors.danger, tint: colors.dangerTint, text: `Supabase refuse la clé (HTTP ${health.status}).` };
     case 'injoignable':

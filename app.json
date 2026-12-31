@@ -7,7 +7,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#F3F3F1",
+    "backgroundColor": "#F0F2F0",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.relaisit.relio"
@@ -15,7 +15,7 @@
     "android": {
       "package": "com.relaisit.relio",
       "adaptiveIcon": {
-        "backgroundColor": "#20263C",
+        "backgroundColor": "#121513",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
@@ -40,7 +40,7 @@
         {
           "image": "./assets/splash-icon.png",
           "imageWidth": 120,
-          "backgroundColor": "#20263C"
+          "backgroundColor": "#121513"
         }
       ],
       "expo-secure-store",
@@ -56,7 +56,7 @@
         "expo-notifications",
         {
           "icon": "./assets/android-icon-monochrome.png",
-          "color": "#4D5B7A"
+          "color": "#11704F"
         }
       ]
     ],

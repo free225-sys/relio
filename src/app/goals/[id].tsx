@@ -130,12 +130,12 @@ export default function GoalDetailScreen() {
           épargnés sur {formatMoney(g.target_minor)}
         </AppText>
         <View style={styles.barWrap}>
-          <Bar pct={g.pct} color={g.reached ? colors.primary : s.color} height={10} />
+          <Bar pct={g.pct} color={g.reached ? colors.positive : s.color} height={10} />
         </View>
         {g.reached ? (
           <View style={styles.reached}>
-            <Icon name="check-circle" size={18} color={colors.primary} />
-            <AppText variant="label" color={colors.primary}>
+            <Icon name="check-circle" size={18} color={colors.positive} />
+            <AppText variant="label" color={colors.positive}>
               Objectif atteint, bravo !
             </AppText>
           </View>
@@ -202,8 +202,8 @@ export default function GoalDetailScreen() {
             accessibilityHint="Appui long pour supprimer"
             onLongPress={() => removeEntry(c.id, c.amount_minor)}
             style={[styles.item, i < history.length - 1 && styles.divider]}>
-            <View style={[styles.itemIcon, { backgroundColor: c.amount_minor > 0 ? colors.primaryTint : colors.warningTint }]}>
-              <Icon name={c.amount_minor > 0 ? 'south-west' : 'north-east'} size={17} color={c.amount_minor > 0 ? colors.primary : colors.warningText} />
+            <View style={[styles.itemIcon, { backgroundColor: c.amount_minor > 0 ? colors.positiveTint : colors.warningTint }]}>
+              <Icon name={c.amount_minor > 0 ? 'south-west' : 'north-east'} size={17} color={c.amount_minor > 0 ? colors.positive : colors.warningText} />
             </View>
             <View style={styles.flex}>
               <AppText variant="bodyStrong">{c.note || (c.amount_minor > 0 ? 'Versement' : 'Retrait')}</AppText>
@@ -211,7 +211,7 @@ export default function GoalDetailScreen() {
                 {dayLabel(c.contributed_at)}
               </AppText>
             </View>
-            <AppText variant="bodyStrong" color={c.amount_minor > 0 ? colors.primary : colors.text}>
+            <AppText variant="bodyStrong" color={c.amount_minor > 0 ? colors.positive : colors.text}>
               {formatSigned(c.amount_minor)}
             </AppText>
           </Pressable>

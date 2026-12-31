@@ -35,7 +35,7 @@ export default function SplashScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.primaryDark, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   circle: { position: 'absolute', borderRadius: 999 },
-  circleTop: { top: -70, right: -60, width: 240, height: 240, backgroundColor: 'rgba(132,144,172,0.07)' },
+  circleTop: { top: -70, right: -60, width: 240, height: 240, backgroundColor: 'rgba(76,201,141,0.10)' },
   circleBottom: { bottom: -90, left: -70, width: 260, height: 260, backgroundColor: 'rgba(255,255,255,0.04)' },
   name: { fontFamily: fonts.extrabold, fontSize: 32, letterSpacing: 1.3, color: colors.textOnPrimary, marginTop: 24 },
   tagline: { fontFamily: fonts.medium, fontSize: 13.5, color: 'rgba(255,255,255,0.75)', marginTop: 8 },

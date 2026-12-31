@@ -1,65 +1,68 @@
 /**
  * Jetons de design de RELIO.
  *
- * Refonte du 2026-12-07 : palette « nature » choisie par Relais IT (palettedecouleur.net),
- * cinq teintes — #131B2B, #20263C, #4D5B7A, #8490AC, #E6E7E4. Les autres valeurs en dérivent.
- * Contrastes vérifiés (WCAG AA) : texte blanc sur primary 6,8:1 ; primary sur le fond 6,1:1 ;
- * textSecondary 5,5:1 et textTertiary 5,0:1 sur le fond. Rouge et ambre restent pour
- * le sens (erreur, alerte), absents de la palette.
+ * Palette du 2026-12-31, choisie par Relais IT : #FFFFFF, #F0F2F0, #C8CEC9, #4A4F4B, #121513,
+ * plus un vert réservé à ce qui est positif (revenu, budget tenu, confirmation) et à l'arc du logo.
+ * Rouge et ambre restent pour l'erreur et l'alerte.
+ * Contrastes vérifiés (WCAG AA) dans `src/__tests__/contrast.test.ts`.
  */
 export const palette = {
-  ink: '#131B2B',
-  night: '#20263C',
-  slate: '#4D5B7A',
-  mist: '#8490AC',
-  stone: '#E6E7E4',
+  ink: '#121513',
+  graphite: '#4A4F4B',
+  mist: '#C8CEC9',
+  stone: '#F0F2F0',
+  white: '#FFFFFF',
+  green: '#11704F',
+  /** Vert vif : sur fond noir et dans les graphiques, jamais pour un texte sur fond clair. */
+  mint: '#4CC98D',
 } as const;
 
 export const colors = {
   // Fonds
-  background: '#F3F3F1',
-  surface: '#FFFFFF',
-  surfaceMuted: '#F9F9F8',
-  chip: '#ECEDEA',
-  track: palette.stone,
-  divider: '#D6D8DC',
-  disabled: '#CDD1DA',
+  background: palette.stone,
+  surface: palette.white,
+  surfaceMuted: '#F8F9F8',
+  chip: '#E6E9E6',
+  track: '#DFE3E0',
+  divider: palette.mist,
+  disabled: palette.mist,
 
   // Texte
   text: palette.ink,
-  textStrong: '#3A4458',
-  textSecondary: '#59627A',
-  textTertiary: '#5F687F',
-  textOnPrimary: '#FFFFFF',
-  placeholder: '#8A91A3',
+  textStrong: '#2A2E2B',
+  textSecondary: palette.graphite,
+  textTertiary: '#626863',
+  textOnPrimary: palette.white,
+  placeholder: '#868D88',
 
   // Marque
-  primary: palette.slate,
-  primaryPressed: '#3E4A66',
-  primaryLoading: '#6A7795',
-  primaryDark: palette.night,
-  primaryDeepest: palette.ink,
-  primaryTint: '#ECEEF3',
-  primaryTintText: '#3A4562',
-  /** Accent sur fond sombre (icône, coin du logo, barres sur les cartes foncées). */
-  accent: palette.mist,
-  /** Logo : R blanc à jambe brume, sur carré nuit. */
-  brand: palette.night,
+  primary: palette.ink,
+  primaryPressed: '#2E332F',
+  primaryLoading: palette.graphite,
+  primaryDark: palette.ink,
+  primaryDeepest: '#0B0D0C',
+  primaryTint: '#E9ECE9',
+  primaryTintText: '#2A2E2B',
+  /** Accent sur fond sombre (arc du logo, barres sur les cartes foncées). */
+  accent: palette.mint,
+  /** Logo : R blanc à jambe verte, sur carré noir. */
+  brand: palette.ink,
 
   // États
+  /** Ce qui va bien : revenu, budget tenu, objectif atteint, enregistrement réussi. */
+  positive: palette.green,
+  positiveTint: '#E3F5EC',
   danger: '#B3402F',
   dangerTint: '#FBEFEC',
   warning: '#B4741C',
-  warningText: '#946318',
+  warningText: '#8A5A12',
   warningTint: '#FBF4E8',
-  info: palette.slate,
-  infoTint: '#EEF0F5',
-  /** Fond doux des tendances à la baisse et des montants positifs. */
-  positiveTint: '#E8EBF2',
+  info: palette.graphite,
+  infoTint: '#E9ECE9',
 
-  // Bordures (rgba de l'encre #131B2B)
-  border: 'rgba(19,27,43,0.08)',
-  borderStrong: 'rgba(19,27,43,0.12)',
+  // Bordures
+  border: 'rgba(18,21,19,0.08)',
+  borderStrong: palette.mist,
 } as const;
 
 export const radius = {

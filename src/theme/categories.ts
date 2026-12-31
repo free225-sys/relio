@@ -6,23 +6,23 @@ const STYLES: Record<string, { icon: IconName; color: string }> = {
   car: { icon: 'directions-car', color: '#2C6E8F' },
   home: { icon: 'cottage', color: '#7A5A1E' },
   'shopping-bag': { icon: 'shopping-bag', color: '#8B4A6B' },
-  receipt: { icon: 'receipt-long', color: '#20263C' },
+  receipt: { icon: 'receipt-long', color: '#121513' },
   'heart-pulse': { icon: 'favorite', color: '#B3402F' },
   'graduation-cap': { icon: 'school', color: '#5A4A8B' },
   ticket: { icon: 'confirmation-number', color: '#6B7A2C' },
   repeat: { icon: 'autorenew', color: '#5A4A8B' },
   plane: { icon: 'flight', color: '#2C8F7E' },
-  'circle-ellipsis': { icon: 'more-horiz', color: '#5F687F' },
+  'circle-ellipsis': { icon: 'more-horiz', color: '#626863' },
   'briefcase-business': { icon: 'work', color: '#4D5B7A' },
   laptop: { icon: 'laptop', color: '#2C6E8F' },
   store: { icon: 'storefront', color: '#7A5A1E' },
   'rotate-ccw': { icon: 'undo', color: '#4A5A7A' },
   gift: { icon: 'redeem', color: '#8B4A6B' },
-  'circle-plus': { icon: 'add-circle-outline', color: '#5F687F' },
+  'circle-plus': { icon: 'add-circle-outline', color: '#626863' },
 };
 
-const TRANSFER = { icon: 'swap-horiz' as IconName, color: '#5F687F' };
-const FALLBACK = { icon: 'label' as IconName, color: '#5F687F' };
+const TRANSFER = { icon: 'swap-horiz' as IconName, color: '#626863' };
+const FALLBACK = { icon: 'label' as IconName, color: '#626863' };
 
 export function categoryStyle(iconKey: string | null, kind?: 'expense' | 'income' | 'transfer') {
   const s = kind === 'transfer' ? TRANSFER : (iconKey && STYLES[iconKey]) || FALLBACK;

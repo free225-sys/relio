@@ -26,7 +26,7 @@ import { colors, fonts } from '@/theme/tokens';
 const TYPE_ICON: Record<NotificationType, { icon: IconName; color: string }> = {
   budget: { icon: 'donut-small', color: colors.warningText },
   recurring: { icon: 'event-repeat', color: colors.info },
-  goal: { icon: 'savings', color: colors.primary },
+  goal: { icon: 'savings', color: colors.positive },
   trend: { icon: 'insights', color: '#8B4A6B' },
 };
 

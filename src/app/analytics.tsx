@@ -15,7 +15,7 @@ import { formatAmount, formatMoney, formatSigned } from '@/lib/format';
 import { categoryStyle } from '@/theme/categories';
 import { colors, fonts } from '@/theme/tokens';
 
-const INCOME_COLOR = '#8490AC';
+const INCOME_COLOR = colors.accent;
 
 export default function AnalyticsScreen() {
   const [period, setPeriod] = useState<Period>('30j');
@@ -104,10 +104,10 @@ export default function AnalyticsScreen() {
 
       <Card style={styles.card}>
         <AppText variant="heading">Flux de trésorerie</AppText>
-        <Flow icon="south-west" label="Revenus" value={formatSigned(a?.income ?? 0)} color={colors.primary} />
+        <Flow icon="south-west" label="Revenus" value={formatSigned(a?.income ?? 0)} color={colors.positive} />
         <Flow icon="north-east" label="Dépenses" value={formatSigned(-(a?.spent ?? 0))} color={colors.text} />
         <View style={styles.sep} />
-        <Flow icon="account-balance-wallet" label="Épargne nette" value={formatSigned(a?.net ?? 0)} color={(a?.net ?? 0) < 0 ? colors.danger : colors.primary} strong />
+        <Flow icon="account-balance-wallet" label="Épargne nette" value={formatSigned(a?.net ?? 0)} color={(a?.net ?? 0) < 0 ? colors.danger : colors.positive} strong />
         <AppText variant="caption" color={colors.textSecondary}>
           {a?.savingsRate != null
             ? a.savingsRate >= 0
@@ -159,8 +159,8 @@ function ChangeChip({ pct }: { pct: number }) {
   const up = pct > 0;
   return (
     <View style={[styles.change, { backgroundColor: up ? colors.warningTint : colors.positiveTint }]}>
-      <Icon name={up ? 'trending-up' : 'trending-down'} size={15} color={up ? colors.warningText : colors.primary} />
-      <AppText variant="caption" color={up ? colors.warningText : colors.primary} style={styles.bold}>
+      <Icon name={up ? 'trending-up' : 'trending-down'} size={15} color={up ? colors.warningText : colors.positive} />
+      <AppText variant="caption" color={up ? colors.warningText : colors.positive} style={styles.bold}>
         {Math.abs(pct)} %
       </AppText>
     </View>
@@ -258,6 +258,6 @@ const styles = StyleSheet.create({
   flow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 30 },
   sep: { height: 1, backgroundColor: colors.border },
   insight: { backgroundColor: colors.text, borderRadius: 20, padding: 17, flexDirection: 'row', gap: 13, alignItems: 'flex-start' },
-  insightIcon: { width: 34, height: 34, borderRadius: 12, backgroundColor: 'rgba(132,144,172,0.16)', alignItems: 'center', justifyContent: 'center' },
+  insightIcon: { width: 34, height: 34, borderRadius: 12, backgroundColor: 'rgba(76,201,141,0.16)', alignItems: 'center', justifyContent: 'center' },
   insightText: { flex: 1, fontFamily: fonts.medium, fontSize: 13.5, lineHeight: 20, color: 'rgba(255,255,255,0.92)' },
 });

@@ -99,7 +99,7 @@ export default function HomeScreen() {
         </View>
         <View style={styles.heroStats}>
           <HeroStat icon="south-west" iconColor={colors.accent} label="Revenus du mois" value={money(totals?.income ?? 0)} />
-          <HeroStat icon="north-east" iconColor="#E6E7E4" label="Dépenses du mois" value={money(spent)} />
+          <HeroStat icon="north-east" iconColor="#C8CEC9" label="Dépenses du mois" value={money(spent)} />
         </View>
       </View>
 
@@ -153,7 +153,7 @@ export default function HomeScreen() {
               <AppText variant="caption" color={colors.textSecondary}>
                 {global.pct} % utilisé
               </AppText>
-              <AppText variant="caption" color={global.spent > global.limit ? colors.danger : colors.primary}>
+              <AppText variant="caption" color={statusColor(global.status)}>
                 {global.spent > global.limit ? `Dépassé de ${money(global.spent - global.limit)}` : `Reste ${money(global.limit - global.spent)}`} FCFA
               </AppText>
             </View>
@@ -258,8 +258,8 @@ function TrendChip({ pct }: { pct: number }) {
   const up = pct > 0;
   return (
     <View style={[styles.trend, { backgroundColor: up ? colors.warningTint : colors.positiveTint }]} accessibilityLabel={`${up ? 'Hausse' : 'Baisse'} de ${Math.abs(pct)} %`}>
-      <Icon name={up ? 'trending-up' : 'trending-down'} size={15} color={up ? colors.warningText : colors.primary} />
-      <AppText variant="caption" color={up ? colors.warningText : colors.primary} style={styles.trendText}>
+      <Icon name={up ? 'trending-up' : 'trending-down'} size={15} color={up ? colors.warningText : colors.positive} />
+      <AppText variant="caption" color={up ? colors.warningText : colors.positive} style={styles.trendText}>
         {Math.abs(pct)} %
       </AppText>
     </View>
@@ -295,7 +295,7 @@ function RecentRow({ t, hidden, last }: { t: TransactionRow; hidden: boolean; la
           {t.kind === 'transfer' ? `${t.source_name ?? '?'} → ${t.destination_name ?? '?'}` : (t.category_name ?? '')}
         </AppText>
       </View>
-      <AppText variant="bodyStrong" color={t.kind === 'income' ? colors.primary : colors.text}>
+      <AppText variant="bodyStrong" color={t.kind === 'income' ? colors.positive : colors.text}>
         {t.kind === 'transfer' ? (hidden ? HIDDEN_AMOUNT : formatAmount(t.amount_minor)) : formatSigned(signed, { hidden })}
       </AppText>
     </Pressable>
@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
   squareBtn: { width: 44, height: 44, borderRadius: radius.md, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   bellDot: { position: 'absolute', top: 10, right: 11, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.danger, borderWidth: 1.5, borderColor: colors.surface },
   hero: { borderRadius: radius.xl, padding: 20, backgroundColor: colors.primaryDark, overflow: 'hidden' },
-  heroGlow: { position: 'absolute', top: -58, right: -38, width: 168, height: 168, borderRadius: 84, backgroundColor: 'rgba(132,144,172,0.10)' },
+  heroGlow: { position: 'absolute', top: -58, right: -38, width: 168, height: 168, borderRadius: 84, backgroundColor: 'rgba(76,201,141,0.14)' },
   heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   eye: { width: 36, height: 36, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },
   heroAmount: { flexDirection: 'row', alignItems: 'baseline', gap: 7, marginTop: 6 },
@@ -336,7 +336,7 @@ const styles = StyleSheet.create({
   catName: { flex: 1 },
   catPct: { width: 36, textAlign: 'right' },
   insight: { backgroundColor: colors.text, borderRadius: 20, padding: 17, flexDirection: 'row', gap: 13 },
-  insightIcon: { width: 34, height: 34, borderRadius: 12, backgroundColor: 'rgba(132,144,172,0.16)', alignItems: 'center', justifyContent: 'center' },
+  insightIcon: { width: 34, height: 34, borderRadius: 12, backgroundColor: 'rgba(76,201,141,0.16)', alignItems: 'center', justifyContent: 'center' },
   insightBody: { flex: 1, alignItems: 'flex-start' },
   insightText: { fontFamily: fonts.medium, fontSize: 13.5, lineHeight: 20, color: 'rgba(255,255,255,0.92)' },
   insightBtn: { marginTop: 10, backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: 9, paddingHorizontal: 13, minHeight: 36, justifyContent: 'center' },

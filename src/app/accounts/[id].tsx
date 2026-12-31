@@ -89,7 +89,7 @@ export default function AccountDetailScreen() {
               last={i === history.length - 1}
               onPress={() => router.push({ pathname: '/transactions/[id]', params: { id: t.id } })}
               right={
-                <AppText variant="bodyStrong" color={incoming ? colors.primary : colors.text}>
+                <AppText variant="bodyStrong" color={incoming ? colors.positive : colors.text}>
                   {formatSigned(incoming ? t.amount_minor : -t.amount_minor)}
                 </AppText>
               }

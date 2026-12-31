@@ -43,7 +43,7 @@ export function PinPad({
       accessibilityLabel={d}
       disabled={disabled}
       onPress={() => onDigit(d)}
-      style={({ pressed }) => [styles.key, { backgroundColor: pressed ? 'rgba(132,144,172,0.25)' : bg }, disabled && styles.disabled]}>
+      style={({ pressed }) => [styles.key, { backgroundColor: pressed ? 'rgba(200,206,201,0.35)' : bg }, disabled && styles.disabled]}>
       <AppText style={[styles.keyText, { color: fg }]}>{d}</AppText>
     </Pressable>
   );

@@ -529,3 +529,10 @@ DEV` unlocks first application. Do not merge PR #1 or start Lot 1.
 - Règle : tout bloc affiché après un geste utilise `Reveal` (`src/components/Reveal.tsx`), placé dans `FormScroll` ou `Page`.
   Il apparaît en glissant et la page défile vers lui s'il n'est pas entier. `Banner` l'applique déjà.
 - Saisie : ouvrir les détails replie le pavé ; toucher le montant le rouvre. Transitions entre écrans et onglets ajoutées.
+
+## 2026-12-31 — Palette noir, blanc et vert
+
+- Palette fournie par Wilkam (#FFFFFF, #F0F2F0, #C8CEC9, #4A4F4B, #121513) avec un vert réservé au positif
+  (`colors.positive`, `colors.accent`) : revenu, budget tenu, objectif atteint, « Tout est enregistré », arc du logo.
+- Ambre : budget proche de la limite. Rouge : dépassement, erreur. Icônes de catégories laissées en couleur.
+- Logo et images de la fiche Play refaits (`scripts/logo.js`). Contrastes vérifiés par `contrast.test.ts`.

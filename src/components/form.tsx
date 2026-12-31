@@ -76,7 +76,7 @@ const BANNER: Record<BannerTone, { icon: IconName; color: string; bg: string }> 
   error: { icon: 'error', color: colors.danger, bg: colors.dangerTint },
   info: { icon: 'info', color: colors.info, bg: colors.infoTint },
   warning: { icon: 'lock-clock', color: colors.warningText, bg: colors.warningTint },
-  success: { icon: 'check-circle', color: colors.primary, bg: colors.primaryTint },
+  success: { icon: 'check-circle', color: colors.positive, bg: colors.positiveTint },
 };
 
 export function Banner({ tone, text }: { tone: BannerTone; text: string }) {
@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     minHeight: 52,
   },
-  inputFocused: { backgroundColor: '#FAFBFC' },
+  inputFocused: { backgroundColor: '#FAFBFA' },
   input: { flex: 1, minHeight: 48, fontFamily: fonts.medium, fontSize: 14, color: colors.text },
   codeRow: { flexDirection: 'row', gap: 8 },
   codeBox: { flex: 1, height: 54, borderWidth: 1.5, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },

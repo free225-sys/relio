@@ -21,7 +21,7 @@ export async function ensureChannel() {
     name: 'Alertes RELIO',
     description: 'Budgets, échéances, objectifs et tendances',
     importance: AndroidImportance.DEFAULT,
-    lightColor: '#4D5B7A',
+    lightColor: '#11704F',
   });
 }
 

@@ -51,7 +51,7 @@ export function DueList({ items }: { items: RecurringRow[] }) {
                   Échéance {dayLabel(r.next_due_at).toLowerCase()} · {r.account_name}
                 </AppText>
               </View>
-              <AppText style={[styles.amount, r.kind === 'income' && { color: colors.primary }]}>
+              <AppText style={[styles.amount, r.kind === 'income' && { color: colors.positive }]}>
                 {formatSigned(r.kind === 'income' ? r.amount_minor : -r.amount_minor)}
               </AppText>
             </View>

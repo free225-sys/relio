@@ -63,7 +63,7 @@ export default function TransactionDetailScreen() {
         <AppText variant="heading" style={styles.center}>
           {t.merchant || t.title || t.category_name || 'Transfert'}
         </AppText>
-        <AppText style={[styles.amount, { color: t.kind === 'income' ? colors.primary : colors.text }]}>
+        <AppText style={[styles.amount, { color: t.kind === 'income' ? colors.positive : colors.text }]}>
           {t.kind === 'transfer' ? formatAmount(t.amount_minor) : formatSigned(signed)} FCFA
         </AppText>
       </Card>

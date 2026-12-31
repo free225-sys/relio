@@ -6,7 +6,7 @@ import { colors } from '@/theme/tokens';
 export const STATUS_LABEL: Record<BudgetStatus, string> = { ok: 'Dans les clous', attention: 'Attention', depasse: 'Dépassé' };
 
 export function statusColor(status: BudgetStatus) {
-  return status === 'depasse' ? colors.danger : status === 'attention' ? colors.warningText : colors.primary;
+  return status === 'depasse' ? colors.danger : status === 'attention' ? colors.warningText : colors.positive;
 }
 
 /** Barre de progression (plafonnée à 100 %). */

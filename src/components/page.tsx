@@ -107,6 +107,7 @@ export function SyncBadge() {
   } else {
     text = sync.online ? 'Tout est enregistré' : 'Hors ligne';
     icon = sync.online ? 'cloud-done' : 'cloud-off';
+    if (sync.online) color = colors.positive;
   }
   return (
     <View style={styles.sync} accessibilityLiveRegion="polite">

@@ -58,7 +58,7 @@ export default function GoalsScreen() {
 
 function GoalCard({ g }: { g: GoalView }) {
   const s = goalStyle(g.icon_key);
-  const color = g.reached ? colors.primary : g.late ? colors.warningText : s.color;
+  const color = g.reached ? colors.positive : g.late ? colors.warningText : s.color;
   const sub = g.reached
     ? 'Objectif atteint'
     : g.target_date
@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0, gap: 2 },
   pct: { fontFamily: fonts.bold, fontSize: 17 },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  create: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, minHeight: 52, borderRadius: 16, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(77,91,122,0.35)', backgroundColor: colors.primaryTint },
+  create: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, minHeight: 52, borderRadius: 16, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(18,21,19,0.35)', backgroundColor: colors.primaryTint },
   empty: { alignItems: 'center', gap: 8, backgroundColor: colors.surface, borderRadius: 20, borderWidth: 1, borderColor: colors.border, padding: 22 },
   emptyIcon: { width: 64, height: 64, borderRadius: 22, backgroundColor: colors.primaryTint, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
   center: { textAlign: 'center' },

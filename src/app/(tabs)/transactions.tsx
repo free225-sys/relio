@@ -91,7 +91,7 @@ export default function TransactionsScreen() {
               <AppText variant="caption" color={colors.textSecondary}>
                 Revenus
               </AppText>
-              <AppText style={[styles.totalValue, { color: colors.primary }]}>{formatSigned(totals?.income ?? 0)}</AppText>
+              <AppText style={[styles.totalValue, { color: colors.positive }]}>{formatSigned(totals?.income ?? 0)}</AppText>
             </View>
             <View style={styles.totalCard}>
               <AppText variant="caption" color={colors.textSecondary}>
@@ -172,7 +172,7 @@ export default function TransactionsScreen() {
                 {sub}
               </AppText>
             </View>
-            <AppText variant="bodyStrong" color={t.kind === 'income' ? colors.primary : colors.text}>
+            <AppText variant="bodyStrong" color={t.kind === 'income' ? colors.positive : colors.text}>
               {t.kind === 'transfer' ? formatAmount(t.amount_minor) : formatSigned(signedAmount(t))}
             </AppText>
           </Pressable>

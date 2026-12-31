@@ -3,7 +3,7 @@ import { Image, StyleSheet, View } from 'react-native';
 import { colors } from '@/theme/tokens';
 
 /**
- * Logo RELIO : un R dont la jambe est un arc brume, sur carré nuit (choisi le 2026-12-31).
+ * Logo RELIO : un R dont la jambe est un arc vert, sur carré noir (choisi le 2026-12-31).
  * Images produites par `scripts/logo.js`.
  */
 export function BrandMark({ size = 28, inverted = false }: { size?: number; inverted?: boolean }) {
